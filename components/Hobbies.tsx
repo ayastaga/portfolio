@@ -109,7 +109,7 @@ function SmashEmblem() {
 /** A sentence whose words show a small scene when pointed at. */
 export default function Hobbies() {
   return (
-    <p className="mt-3 text-base leading-normal text-pretty min-[90rem]:text-[1.0625rem] min-[110rem]:text-xl">
+    <p className="mt-3 text-base leading-normal text-pretty lg:mt-[0.5em] lg:text-[1em] lg:leading-snug">
       {/* One unbroken line, so the arrows opening in it never rewrap the text */}
       <span className="xl:block xl:whitespace-nowrap">
         i like making{" "}
@@ -140,16 +140,16 @@ export default function Hobbies() {
           </a>
           ,
         </span>{" "}
-        and playing
-      </span>{" "}
-      <span className="whitespace-nowrap">
-        <span
-          className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
-        >
-          pingpong
-          <Rally />
+        and playing{" "}
+        <span className="whitespace-nowrap">
+          <span
+            className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
+          >
+            pingpong
+            <Rally />
+          </span>
+          ,
         </span>
-        ,
       </span>{" "}
       currently busy building a playground for all the things i love. i also
       love playing{" "}

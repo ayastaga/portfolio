@@ -15,36 +15,21 @@ const layout: { size: CardSize; span: string; sharesHeight?: boolean }[] = [
 ];
 
 /** The narrow and the wide card share one height. */
-const ROW_HEIGHT =
-  "md:aspect-auto md:h-[33vw] lg:h-[clamp(15rem,23vw,28rem)]";
+const ROW_HEIGHT = "md:aspect-auto md:h-[33vw] lg:h-[clamp(13rem,20vw,28rem)]";
 
 const mediaSizes: Record<CardSize, string> = {
-  flagship: "(min-width: 64rem) 68vw, 90vw",
-  feature: "(min-width: 64rem) 46vw, (min-width: 48rem) 66vw, 90vw",
-  small: "(min-width: 80rem) 22vw, (min-width: 64rem) 68vw, 90vw",
+  flagship: "(min-width: 64rem) 57vw, 90vw",
+  feature: "(min-width: 64rem) 40vw, (min-width: 48rem) 66vw, 90vw",
+  small: "(min-width: 80rem) 20vw, (min-width: 64rem) 57vw, 90vw",
 };
-
-function ViewAll() {
-  return (
-    <Link
-      href="/work"
-      className="tap-area text-sm underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:text-custom hover:decoration-custom"
-    >
-      view all {projects.length} projects
-    </Link>
-  );
-}
 
 /** The first projects of `lib/projects.ts`, and the way to the rest. */
 export default function SelectedWork() {
   return (
     <section aria-labelledby="selected-work">
-      <div className="mb-3 flex items-baseline justify-between gap-6 border-t pt-3">
-        <h2 id="selected-work" className="label">
-          selected work
-        </h2>
-        <ViewAll />
-      </div>
+      <h2 id="selected-work" className="sr-only">
+        selected work
+      </h2>
       <ul className="grid gap-x-6 gap-y-12 md:grid-cols-12">
         {projects.slice(0, FEATURED_COUNT).map((project, i) => {
           const { size, span, sharesHeight } = layout[i % layout.length];
@@ -61,7 +46,12 @@ export default function SelectedWork() {
         })}
       </ul>
       <p className="mt-12">
-        <ViewAll />
+        <Link
+          href="/work"
+          className="tap-area text-sm underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:text-custom hover:decoration-custom"
+        >
+          view all {projects.length} projects
+        </Link>
       </p>
     </section>
   );

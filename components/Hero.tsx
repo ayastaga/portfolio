@@ -158,10 +158,11 @@ export default function Hero() {
           {trailEnabled ? "Disable Trail" : "Enable Trail"}
         </button>
 
-        {/* The letters are 2.37em wide, so this fills the column from edge to edge */}
+        {/* The letters are 2.37em wide, so this fills the column from edge to edge,
+            unless the window is too short for that */}
         <h1
           style={{ animationDelay: "0.2s" }}
-          className="hero-rise pointer-events-none font-instrumentserif font-medium text-black leading-[0.92] tracking-[-0.02em] whitespace-nowrap -mt-[0.09em] -ml-[0.022em] pb-[0.1em] text-[42cqi]"
+          className="hero-rise pointer-events-none font-instrumentserif font-medium text-black leading-[0.92] tracking-[-0.02em] whitespace-nowrap -mt-[0.09em] -ml-[0.022em] pb-[0.1em] text-[42cqi] lg:text-[min(42cqi,10.5em)]"
         >
           agastya
         </h1>
@@ -187,7 +188,7 @@ export default function Hero() {
       {/* About me */}
       <p
         style={{ animationDelay: "0.4s" }}
-        className="hero-rise mt-5 max-w-[30em] font-ppmontreal text-xl leading-[1.3] text-pretty text-black md:text-2xl lg:mt-3 lg:text-xl xl:text-[1.375rem] min-[110rem]:text-[1.625rem]"
+        className="hero-rise mt-5 max-w-[30em] font-ppmontreal text-xl leading-[1.3] text-pretty text-black md:text-2xl lg:mt-[0.4em] lg:text-[1.3em]"
       >
         I&apos;m a machine learning engineer & software developer from Toronto,
         interested in inference, optimization, and RL. Seeking 2027 internships.

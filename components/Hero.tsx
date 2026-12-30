@@ -13,6 +13,8 @@ interface TrailImage {
   startY: number;
   endX: number;
   endY: number;
+  /** Keeps the whole photo inside the column */
+  maxX: number;
   zIndex: number;
   width: number;
   height: number;
@@ -25,7 +27,7 @@ const trailImageSources = [
   "/photo4.jpg",
   "/photo5.jpg",
 ];
-const imageWidths = [180, 220, 160, 200, 190];
+const imageWidths = [104, 124, 92, 116, 108];
 
 export default function Hero() {
   const [trailImages, setTrailImages] = useState<TrailImage[]>([]);
@@ -77,7 +79,7 @@ export default function Hero() {
   useEffect(() => {
     if (!trailEnabled || prefersReducedMotion()) return;
 
-    const threshold = 100;
+    const threshold = 60;
 
     const render = () => {
       if (!isMouseInsideRef.current) {
@@ -114,6 +116,7 @@ export default function Hero() {
             startY: cacheMousePos.y,
             endX: mousePos.x,
             endY: mousePos.y,
+            maxX: (heroContainerRef.current?.offsetWidth ?? 0) - imageWidth,
             zIndex: zIndexRef.current,
             width: imageWidth,
             height: imageHeight,
@@ -143,58 +146,52 @@ export default function Hero() {
   }, [trailEnabled]);
 
   return (
-    <div
-      ref={heroContainerRef}
-      className="items-center relative overflow-x-clip"
-    >
-      {/* Trail Toggle Button */}
-      <button
-        onClick={() => setTrailEnabled(!trailEnabled)}
-        className="absolute top-50 z-20 p-2 px-4 bg-custom text-white text-sm hover:bg-black transition-colors duration-200 whitespace-nowrap hidden md:block"
-        style={{ writingMode: "vertical-rl" }}
-      >
-        {trailEnabled ? "Disable Trail" : "Enable Trail"}
-      </button>
+    <div>
+      {/* Photos follow the pointer over the name, and never cover the text below */}
+      <div ref={heroContainerRef} className="@container relative">
+        {/* In the page's margin, beside the name */}
+        <button
+          onClick={() => setTrailEnabled(!trailEnabled)}
+          className="absolute top-0 -left-12 z-20 p-2 px-4 bg-custom text-white text-sm hover:bg-black transition-colors duration-200 whitespace-nowrap hidden md:block"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          {trailEnabled ? "Disable Trail" : "Enable Trail"}
+        </button>
 
-      {/* Below the navbar, in front of the name */}
-      <div className="hidden md:flex absolute inset-0 pointer-events-none z-40">
-        {trailImages.map((img) => (
-          <TrailImage
-            key={img.id}
-            src={img.src}
-            startX={img.startX}
-            startY={img.startY}
-            endX={img.endX}
-            endY={img.endY}
-            zIndex={img.zIndex}
-            width={img.width}
-            height={img.height}
-          />
-        ))}
-      </div>
-
-      {/* Hero text. In short windows the name shrinks, so that the first projects
-          are in view when the page opens. */}
-      <div className="relative w-full h-full flex items-center justify-center pointer-events-none z-0">
+        {/* The letters are 2.37em wide, so this fills the column from edge to edge */}
         <h1
           style={{ animationDelay: "0.2s" }}
-          className="hero-rise font-instrumentserif font-medium text-black leading-[1.4] tracking-[-0.02em] whitespace-nowrap -mt-[10vw] text-[clamp(48px,35vw,500px)] md:mt-[-0.374em] md:text-[clamp(240px,min(37vw,89svh-260px),540px)]"
+          className="hero-rise pointer-events-none font-instrumentserif font-medium text-black leading-[0.92] tracking-[-0.02em] whitespace-nowrap -mt-[0.09em] -ml-[0.022em] pb-[0.1em] text-[42cqi]"
         >
           agastya
         </h1>
+
+        <div className="hidden md:block absolute inset-0 pointer-events-none z-10">
+          {trailImages.map((img) => (
+            <TrailImage
+              key={img.id}
+              src={img.src}
+              startX={img.startX}
+              startY={img.startY}
+              endX={img.endX}
+              endY={img.endY}
+              maxX={img.maxX}
+              zIndex={img.zIndex}
+              width={img.width}
+              height={img.height}
+            />
+          ))}
+        </div>
       </div>
 
       {/* About me */}
-      <div className="mt-4 mb-14 md:-mt-7 md:mb-12 font-ppmontreal max-w-[82%] mx-auto">
-        <p
-          style={{ animationDelay: "0.4s" }}
-          className="hero-rise text-black max-w-3xl lg:max-w-none text-xl md:text-3xl xl:text-[min(2.5vw,2.25rem)] xl:leading-tight"
-        >
-          I&apos;m a machine learning engineer & software developer from
-          Toronto, interested in inference, optimization, and RL. Seeking 2027
-          internships.
-        </p>
-      </div>
+      <p
+        style={{ animationDelay: "0.4s" }}
+        className="hero-rise mt-5 max-w-[30em] font-ppmontreal text-xl leading-[1.3] text-pretty text-black md:text-2xl lg:mt-3 lg:text-xl xl:text-[1.375rem] min-[110rem]:text-[1.625rem]"
+      >
+        I&apos;m a machine learning engineer & software developer from Toronto,
+        interested in inference, optimization, and RL. Seeking 2027 internships.
+      </p>
     </div>
   );
 }
@@ -205,6 +202,8 @@ interface TrailImageProps {
   startY: number;
   endX: number;
   endY: number;
+  /** Keeps the whole photo inside the column */
+  maxX: number;
   zIndex: number;
   width: number;
   height: number;
@@ -216,6 +215,7 @@ function TrailImage({
   startY,
   endX,
   endY,
+  maxX,
   zIndex,
   width,
   height,
@@ -226,10 +226,10 @@ function TrailImage({
     const img = imgRef.current;
     if (!img) return;
 
-    const initialX = startX;
-    // Never higher than the hero, where the navbar is
+    const initialX = Math.min(maxX, startX);
+    // Never higher than the name, where the navbar is
     const initialY = Math.max(0, startY - height);
-    const finalX = endX;
+    const finalX = Math.min(maxX, endX);
     const finalY = Math.max(0, endY - height);
 
     img.style.opacity = "1";
@@ -242,7 +242,7 @@ function TrailImage({
         img.style.transform = `translate(${finalX}px, ${finalY}px)`;
       }
     });
-  }, [startX, startY, endX, endY, zIndex, width, height]);
+  }, [startX, startY, endX, endY, maxX, zIndex, width, height]);
 
   return (
     <img

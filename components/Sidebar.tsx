@@ -30,7 +30,7 @@ function Section({
 function Entry({ title, company, shortName, detail, link }: Role) {
   const [before, after] = link ? detail.split(link.text) : [detail];
   return (
-    <li className="grid grid-cols-[6.4em_1fr] lg:grid-cols-[7.5em_1fr] items-baseline gap-x-[1em] lg:gap-x-[1.4em]">
+    <li className="grid grid-cols-[6em_1fr] items-baseline gap-x-[1.1em]">
       <div className="text-[0.9em] [&>a]:block">
         <CompanyTag id={company}>{shortName}</CompanyTag>
       </div>

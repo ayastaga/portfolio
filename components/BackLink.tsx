@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -38,9 +38,12 @@ export function RouteMemory() {
     };
   }, []);
 
-  useEffect(() => {
+  // Before the new page is drawn, so that it fades in where it will stay
+  useLayoutEffect(() => {
     if (pathname === currentPath) return;
     // A link to a section goes there, but "back" returns even to "/#work"
+    if (currentPath !== null)
+      document.documentElement.dataset.navigated = popped ? "history" : "link";
     if (currentPath !== null && (popped || !location.hash)) {
       const returning = popped || currentPath.startsWith("/work/");
       jumpTo(

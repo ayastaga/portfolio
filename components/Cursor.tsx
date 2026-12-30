@@ -37,7 +37,7 @@ export default function Cursor() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="group/cursor pointer-events-none fixed top-0 left-0 z-[9999] opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100"
+      className="cursor-dot group/cursor pointer-events-none fixed top-0 left-0 z-[9999] opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100"
     >
       <div className="size-8 -translate-1/2 scale-[0.375] rounded-full bg-custom transition-[scale,opacity] duration-150 group-data-[link=true]/cursor:scale-100 group-data-[link=true]/cursor:opacity-40 group-data-[pressed=true]/cursor:scale-[0.3] group-data-[pressed=true]/cursor:opacity-100" />
     </div>

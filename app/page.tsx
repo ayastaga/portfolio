@@ -11,7 +11,7 @@ export default function Home() {
       <div className="grid gap-x-10 gap-y-14 px-8 pt-2 pb-6 md:px-9 md:pt-0 lg:grid-cols-[minmax(0,38.5fr)_minmax(0,61.5fr)]">
         <Pinned>
           <Hero />
-          <BlurIn className="mt-7 lg:mt-[2.8svh] lg:flex lg:flex-1 lg:flex-col">
+          <BlurIn className="mt-7 lg:mt-[2svh] lg:flex lg:flex-1 lg:flex-col">
             <Sidebar />
           </BlurIn>
         </Pinned>

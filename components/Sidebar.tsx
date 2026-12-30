@@ -52,7 +52,7 @@ function Section({
 function Entry({ title, company, shortName, detail, link }: Role) {
   const [before, after] = link ? detail.split(link.text) : [detail];
   return (
-    <li className="grid grid-cols-[6em_1fr] items-baseline gap-x-[1.1em]">
+    <li className="grid grid-cols-[6em_1fr] lg:grid-cols-[6.4em_1fr] items-baseline gap-x-[1.1em] lg:gap-x-[1.8em]">
       <div className="text-center text-[0.9em] [&>a]:block">
         <CompanyTag id={company}>{shortName}</CompanyTag>
       </div>
@@ -83,7 +83,7 @@ function Entry({ title, company, shortName, detail, link }: Role) {
     lines aligned left. Sizes are relative to the text's own. */
 export default function Sidebar() {
   return (
-    <div className="intro flex flex-1 lg:self-center flex-col justify-between text-base leading-[1.43] tracking-[0.008em] text-pretty lg:text-[length:clamp(0.9375rem,min(2.17svh,1.45vw),1.875rem)]">
+    <div className="intro flex flex-1 lg:self-center flex-col justify-between text-base leading-[1.43] tracking-[0.008em] lg:tracking-[0.02em] text-pretty lg:text-[length:clamp(0.9375rem,min(2.17svh,1.45vw),1.875rem)]">
       <div className="text-black">
         <div>
           <p>machine learning engineer & software developer</p>

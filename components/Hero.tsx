@@ -7,7 +7,7 @@ export default function Hero() {
     <div className="@container">
       <h1
         style={{ animationDelay: "0.2s" }}
-        className="hero-rise -mt-[0.09em] -ml-[0.022em] w-fit lg:mx-auto pb-[0.1em] font-instrumentserif text-[length:min(34cqi,14rem)] lg:text-[length:min(39cqi,17rem,21.5svh)] min-[140rem]:text-[17rem] leading-[0.92] font-medium tracking-[-0.02em] whitespace-nowrap text-black"
+        className="hero-rise -mt-[0.09em] -ml-[0.022em] w-fit lg:mx-auto pb-[0.1em] font-instrumentserif text-[length:min(34cqi,14rem)] lg:text-[length:min(39cqi,17.5rem,22.8svh)] min-[140rem]:text-[17rem] leading-[0.92] font-medium tracking-[-0.02em] whitespace-nowrap text-black"
       >
         agastya
       </h1>

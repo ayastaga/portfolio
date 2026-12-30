@@ -22,7 +22,7 @@ let picked: string | undefined;
 const pickQuote = () =>
   (picked ??= quotes[Math.floor(Math.random() * quotes.length)]);
 
-/** Toronto time and a random thought. Both take their space before hydration. */
+/** Toronto time and, where there is room, a random thought. Both take their space before hydration. */
 export default function Clock() {
   const time = useSyncExternalStore(
     everySecond,
@@ -32,11 +32,11 @@ export default function Clock() {
   const quote = useSyncExternalStore(never, pickQuote, () => "");
 
   return (
-    <div className="min-w-0 text-xs tracking-wider sm:text-sm">
-      <p className="whitespace-nowrap uppercase">
+    <div className="min-w-0 text-center text-xs tracking-wider sm:text-sm">
+      <p className="whitespace-nowrap uppercase tabular-nums">
         Toronto {time || "--:--:-- --"}
       </p>
-      <p className="truncate text-muted-foreground lowercase">
+      <p className="truncate text-muted-foreground lowercase max-md:hidden">
         {quote || "\u00a0"}
       </p>
     </div>

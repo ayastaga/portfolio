@@ -7,8 +7,8 @@ export interface Role {
   shortName?: string;
   /** What I did there, or when it starts */
   detail: string;
-  /** A project named in `detail`, to link to its page */
-  project?: { name: string; slug: string };
+  /** Words in `detail` to link: a page of this site, or another site */
+  link?: { text: string; href: string };
 }
 
 /** Roles in the homepage column. Lowercase, except names. */
@@ -38,6 +38,10 @@ export const roles: { heading: string; items: Role[] }[] = [
         company: "waterloo",
         shortName: "waterloo",
         detail: "worked across the full stack of the AQuE platform.",
+        link: {
+          text: "AQuE platform",
+          href: "https://uwaterloo.ca/academic-quality-enhancement/",
+        },
       },
       {
         title: "software development intern",
@@ -45,7 +49,7 @@ export const roles: { heading: string; items: Role[] }[] = [
         shortName: "sylphia",
         detail:
           "built Nutrasmart and other full-stack applications from design to production.",
-        project: { name: "Nutrasmart", slug: "nutrasmart" },
+        link: { text: "Nutrasmart", href: "/work/nutrasmart" },
       },
     ],
   },

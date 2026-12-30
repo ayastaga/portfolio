@@ -26,8 +26,8 @@ function Section({
   );
 }
 
-function Entry({ title, company, shortName, detail, project }: Role) {
-  const [before, after] = project ? detail.split(project.name) : [detail];
+function Entry({ title, company, shortName, detail, link }: Role) {
+  const [before, after] = link ? detail.split(link.text) : [detail];
   return (
     <li>
       <h3 className="text-black">
@@ -38,12 +38,16 @@ function Entry({ title, company, shortName, detail, project }: Role) {
       </h3>
       <p className="mt-0.5 text-[0.95em] text-muted-foreground">
         {before}
-        {project && (
+        {link && (
           <Link
-            href={`/work/${project.slug}`}
+            href={link.href}
             className={`text-black ${underlined}`}
+            {...(!link.href.startsWith("/") && {
+              target: "_blank",
+              rel: "noopener noreferrer",
+            })}
           >
-            {project.name}
+            {link.text}
           </Link>
         )}
         {after}
@@ -55,7 +59,7 @@ function Entry({ title, company, shortName, detail, project }: Role) {
 /** Who I am, beside the projects. Sizes are relative to the text's own. */
 export default function Sidebar() {
   return (
-    <div className="intro max-w-[28rem] space-y-[clamp(1.25rem,6svh-1.375rem,2.25rem)] text-base leading-[1.55] tracking-[0.008em] text-pretty lg:text-[0.9375rem] min-[110rem]:text-base min-[140rem]:max-w-[34rem] min-[140rem]:text-xl">
+    <div className="intro space-y-[clamp(1.25rem,6svh-1.375rem,2.25rem)] text-base leading-[1.55] tracking-[0.008em] text-pretty lg:text-[length:clamp(1rem,1.95svh,1.25rem)]">
       <div className="space-y-2.5">
         <p className="text-[1.125em] leading-[1.5] text-black">
           machine learning engineer & software developer studying computer

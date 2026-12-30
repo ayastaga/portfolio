@@ -27,7 +27,7 @@ const summaries: ProjectSummary[] = projects.map(
 
 export default function WorkPage() {
   return (
-    <PageShell className="px-8 pb-24 md:px-12 pt-4 md:pt-0">
+    <PageShell className="px-8 pb-8 md:px-12 pt-4 md:pt-0">
       <BlurIn>
         {/* The navbar already says where this is */}
         <h1 className="sr-only">Work</h1>

@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
   const { default: Content } = await import(`@/content/work/${slug}.mdx`);
 
   return (
-    <PageShell className="px-8 pb-24 md:px-12">
+    <PageShell className="px-8 pb-8 md:px-12">
       <PageBar back="Work" backHref="/work" title={title} />
       <article className="pt-4 md:pt-0">
         <header className="grid items-end gap-x-12 gap-y-10 lg:grid-cols-2">

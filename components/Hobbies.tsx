@@ -107,12 +107,10 @@ function SmashEmblem() {
 
 const still = `${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`;
 
-/* Sentences whose words show a small scene when pointed at. */
-
-export function Hobbies() {
+/** A line whose words show a small scene when pointed at. */
+export default function Hobbies() {
   return (
     <>
-      i love making{" "}
       <a
         href={links.soundcloud}
         target="_blank"
@@ -122,34 +120,27 @@ export function Hobbies() {
         music
         <SpinningRecord />
       </a>
-      , taking{" "}
+      ,{" "}
       <a
         href={links.vsco}
         target="_blank"
         rel="noopener noreferrer"
         className={word}
       >
-        photos
+        photography
         <FannedPrints />
       </a>
-      , and playing{" "}
+      ,{" "}
       <span className={still}>
         pingpong
         <Rally />
       </span>
-    </>
-  );
-}
-
-export function Smash() {
-  return (
-    <>
-      currently trying to get into the competitive{" "}
+      , and{" "}
       <span className={still}>
         ssbu
         <SmashEmblem />
       </span>{" "}
-      scene :D
+      :D
     </>
   );
 }

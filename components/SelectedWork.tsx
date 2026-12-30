@@ -19,7 +19,7 @@ export default function SelectedWork() {
           </li>
         ))}
       </ul>
-      <p className="mt-12">
+      <p className="mt-10">
         <Link
           href="/work"
           className="tap-area text-sm underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:text-custom hover:decoration-custom"

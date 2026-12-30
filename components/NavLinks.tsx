@@ -14,7 +14,7 @@ export default function NavLinks() {
 
   return (
     <nav aria-label="Main" className="hidden md:block">
-      <ul className="flex items-center gap-4 text-sm lg:gap-6 tracking-wider uppercase">
+      <ul className="flex items-center gap-4 text-sm lg:gap-7 tracking-wider uppercase">
         {items.map(({ label, href, external }) => {
           const current = pathname === href;
           const within = pathname.startsWith(`${href}/`);

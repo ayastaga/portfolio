@@ -107,9 +107,8 @@ function SmashEmblem() {
 
 const still = `${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`;
 
-/* Sentences whose words show a small scene when pointed at. */
-
-export function Interests() {
+/** Two sentences whose words show a small scene when pointed at. */
+export default function Hobbies() {
   return (
     <>
       i love making{" "}
@@ -137,14 +136,7 @@ export function Interests() {
         pingpong
         <Rally />
       </span>
-    </>
-  );
-}
-
-export function Smash() {
-  return (
-    <>
-      trying to get into the competitive{" "}
+      . currently trying to get into the competitive{" "}
       <span className={still}>
         ssbu
         <SmashEmblem />

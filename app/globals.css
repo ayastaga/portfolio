@@ -43,22 +43,6 @@
 }
 
 /* The small print: dates and project fields */
-/* The homepage's left column, as tall as the window: 6.5rem of navbar above it,
-   1.5rem free below. The name takes its share, and the text is sized to fill
-   what is left. */
-.fit-column {
-  --navbar: 6.5rem;
-  --name: 42cqi;
-  @media (width >= 64rem) {
-    --name: min(42cqi, 30svh);
-    font-size: clamp(
-      0.875rem,
-      min((100svh - var(--navbar) - 1.5rem - min(17vw, 30svh)) / 25, 1.35vw),
-      1.75rem
-    );
-  }
-}
-
 @utility label {
   font-size: 0.875rem;
   line-height: 1.4;

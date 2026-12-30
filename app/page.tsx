@@ -8,10 +8,10 @@ import Sidebar from "@/components/Sidebar";
 export default function Home() {
   return (
     <PageShell>
-      <div className="grid gap-x-12 gap-y-14 px-8 pt-2 pb-20 md:px-12 md:pt-0 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)]">
+      <div className="grid gap-x-[clamp(3.5rem,5vw,5rem)] gap-y-14 px-8 pt-2 pb-20 md:px-12 md:pt-0 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]">
         <Pinned>
           <Hero />
-          <BlurIn className="mt-5 lg:mt-[0.7em] lg:flex lg:flex-1 lg:flex-col">
+          <BlurIn className="mt-4">
             <Sidebar />
           </BlurIn>
         </Pinned>

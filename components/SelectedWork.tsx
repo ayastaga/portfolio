@@ -15,12 +15,13 @@ const layout: { size: CardSize; span: string; sharesHeight?: boolean }[] = [
 ];
 
 /** The narrow and the wide card share one height. */
-const ROW_HEIGHT = "md:aspect-auto md:h-[33vw] lg:h-[clamp(13rem,20vw,28rem)]";
+const ROW_HEIGHT =
+  "md:aspect-auto md:h-[33vw] lg:h-[clamp(13rem,21.5vw,32rem)]";
 
 const mediaSizes: Record<CardSize, string> = {
-  flagship: "(min-width: 64rem) 57vw, 90vw",
-  feature: "(min-width: 64rem) 40vw, (min-width: 48rem) 66vw, 90vw",
-  small: "(min-width: 80rem) 20vw, (min-width: 64rem) 57vw, 90vw",
+  flagship: "(min-width: 64rem) 60vw, 90vw",
+  feature: "(min-width: 64rem) 35vw, (min-width: 48rem) 66vw, 90vw",
+  small: "(min-width: 80rem) 20vw, (min-width: 64rem) 60vw, 90vw",
 };
 
 /** The first projects of `lib/projects.ts`, and the way to the rest. */

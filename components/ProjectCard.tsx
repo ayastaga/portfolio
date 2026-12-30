@@ -42,30 +42,20 @@ export default function ProjectCard({
   return (
     <Link href={`/work/${slug}`} className="card-lift block">
       {shown && (
-        <ProjectMedia
-          media={shown}
-          sizes={sizes}
-          className={mediaClassName}
-        />
+        <ProjectMedia media={shown} sizes={sizes} className={mediaClassName} />
       )}
       <Heading
         className={cn("mt-3 text-black", {
-          "text-4xl leading-none tracking-[-0.02em] md:text-5xl":
+          "text-2xl leading-tight tracking-[-0.015em] md:text-[2rem]":
             size === "flagship",
-          "text-2xl leading-tight tracking-[-0.015em] md:text-3xl":
+          "text-xl leading-snug tracking-[-0.01em] md:text-[1.375rem]":
             size === "feature",
           "text-xl leading-snug tracking-[-0.01em]": size === "small",
         })}
       >
         {title}
       </Heading>
-      <p
-        className={cn(
-          "max-w-[34em] text-base leading-snug text-pretty text-muted-foreground",
-          size === "small" ? "mt-0.5" : "mt-1.5",
-          size === "flagship" && "text-lg",
-        )}
-      >
+      <p className="mt-1 max-w-[36em] text-base leading-normal text-pretty text-muted-foreground">
         {description}
       </p>
       {details && (

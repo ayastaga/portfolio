@@ -66,11 +66,11 @@ export default function Sidebar() {
           machine learning engineer & software developer studying computer
           science{" "}
           <span className="whitespace-nowrap">
-            @ <CompanyTag id="waterloo">waterloo</CompanyTag>
+            @ <CompanyTag id="waterloo">waterloo</CompanyTag>,
+          </span>{" "}
+          <span className="text-muted-foreground">
+            interested in inference, optimization, and rl
           </span>
-        </p>
-        <p className="text-muted-foreground">
-          interested in inference, optimization, and rl
         </p>
         <p>
           incoming ai & quantum scientist{" "}

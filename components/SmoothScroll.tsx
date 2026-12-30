@@ -45,7 +45,7 @@ export default function SmoothScroll() {
       lenis.scrollTo(target, {
         // The whole page goes by, so set off and arrive gently
         ...(toTop && {
-          duration: 2.2,
+          duration: 1.1,
           easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2,
         }),
         onComplete: () => {

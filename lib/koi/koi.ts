@@ -32,12 +32,15 @@ const TOP_ROOM = Array.from({ length: SPINE_SEGMENTS + 1 }, (_, i) => {
   return 14 - 6 * Math.sin(((s - 0.45) / 0.55) * (Math.PI / 2)) ** 2;
 });
 
+/** Distance the whole spine is eased back to from the sides, in cells. */
+const SIDE_ROOM = 6;
+
 /** Tightest circle a koi can swim, in body lengths. */
-export const TURN_RADIUS = 0.24;
+export const TURN_RADIUS = 0.34;
 /** Tightest end of a lap: a little easier, to have some turn in hand. */
-export const LAP_RADIUS = 0.26;
+export const LAP_RADIUS = 0.36;
 /** Seconds to lean into a turn, or out of it. */
-const TURN_EASE = 0.2;
+const TURN_EASE = 0.28;
 /** Quickest it hurries to a spot, and slowest it turns, in lengths per second. */
 const HURRY = 0.75;
 const TURNING = 0.3;
@@ -50,11 +53,16 @@ const LOOKAHEAD = 0.32;
 const ELBOW_ROOM = 24;
 
 /** Most the whole body can curl, nose to tail, spread over its joints. */
-const JOINT_LIMIT = 3.4 / SPINE_SEGMENTS;
+const JOINT_LIMIT = 2.1 / SPINE_SEGMENTS;
+/**
+ * Half waves along the body as it swims. Around one, it sways as a whole; with
+ * more, the dots visibly bunch up and spread as each wave passes.
+ */
+const WAVES = 0.9;
 /** Seconds for a joint to give way to the pull of the one before it. */
 const BEND_GIVE = 0.05;
 /** Seconds for a bend to even out along the body, and to straighten. */
-const BEND_SPREAD = 0.06;
+const BEND_SPREAD = 0.02;
 const BEND_RECOVERY = 5;
 
 /**
@@ -194,19 +202,19 @@ export class Koi {
     const range = Math.hypot(mark.x - this.x, mark.y - this.y) / this.length;
     this.settled = range < (this.settled ? UNSETTLED : SETTLED);
     if (this.settled) {
-      this.hover(dt);
+      this.hover(pond, dt);
       return;
     }
     const facing = this.steer(this.wayTo(mark, pond), pond, others, dt);
     const straight = clamp(range * 0.9, 0.1, HURRY);
     const turning = Math.min(straight, TURNING);
-    this.swim(turning + (straight - turning) * facing, dt);
+    this.swim(turning + (straight - turning) * facing, pond, dt);
   }
 
   /** Come to rest, sculling gently. */
-  private hover(dt: number) {
+  private hover(pond: PondLayout, dt: number) {
     this.bank(0, dt);
-    this.swim(0, dt);
+    this.swim(0, pond, dt);
   }
 
   /** Swim lap after lap of an oval, a little different every time. */
@@ -243,7 +251,7 @@ export class Koi {
     // The lap itself is clear of the text, so only the edges matter
     this.steer(spot, { ...pond, protectedRects: [] }, others, dt);
     const breath = 1 + 0.18 * Math.sin(this.clock * 0.6);
-    this.swim(this.temperament.cruise * breath, dt);
+    this.swim(this.temperament.cruise * breath, pond, dt);
   }
 
   /** Update the drawn spine: the body plus its swimming wave. */
@@ -257,7 +265,7 @@ export class Koi {
       const s = i / SPINE_SEGMENTS;
       const envelope = 0.012 - 0.045 * s + 0.115 * s * s;
       const offset =
-        Math.sin(this.beat - s * Math.PI * 1.8) * envelope * strength;
+        Math.sin(this.beat - s * Math.PI * WAVES) * envelope * strength;
       spine[i * 2] += normals[i * 2] * offset;
       spine[i * 2 + 1] += normals[i * 2 + 1] * offset;
     }
@@ -454,7 +462,7 @@ export class Koi {
   }
 
   /** Move along the curve at an eased speed, in body lengths per second. */
-  private swim(lengthsPerSecond: number, dt: number) {
+  private swim(lengthsPerSecond: number, pond: PondLayout, dt: number) {
     this.clock += dt;
     this.animation = ease(this.animation, 1, 0.8, dt);
     const wanted = lengthsPerSecond * this.length;
@@ -471,6 +479,7 @@ export class Koi {
       dt,
     );
     this.keepBelowTop(dt);
+    this.keepBetweenSides(pond.width, dt);
     this.keepOffText(dt);
     this.beatTail(wanted, dt);
   }
@@ -491,11 +500,9 @@ export class Koi {
       const swing = Math.atan2(across, segment + Math.max(0, along));
       // Muscle and water give way gradually rather than snapping across
       const bend = angles[i] - angles[i - 1];
-      const drawn = clamp(
-        angles[i] + swing - previous,
-        -JOINT_LIMIT,
-        JOINT_LIMIT,
-      );
+      // Stiffens toward its limit rather than stopping dead against it
+      const drawn =
+        JOINT_LIMIT * Math.tanh((angles[i] + swing - previous) / JOINT_LIMIT);
       bends[i] = (bend + (drawn - bend) * give) * recovery;
       previous += bends[i];
       // How far this joint has moved, which draws the next one after it
@@ -553,6 +560,20 @@ export class Koi {
     }
     const shift = over * (1 - Math.exp(-dt / 0.15));
     for (let i = 0; i <= SPINE_SEGMENTS; i++) joints[i * 2 + 1] += shift;
+  }
+
+  /** A last resort: ease the whole body back in from the sides. */
+  private keepBetweenSides(width: number, dt: number) {
+    const { joints, cell } = this;
+    const room = SIDE_ROOM * cell;
+    let shift = 0;
+    for (let i = 0; i <= SPINE_SEGMENTS; i++) {
+      const x = joints[i * 2];
+      const back = Math.max(0, room - x) - Math.max(0, x + room - width);
+      if (Math.abs(back) > Math.abs(shift)) shift = back;
+    }
+    shift *= 1 - Math.exp(-dt / 0.5);
+    for (let i = 0; i <= SPINE_SEGMENTS; i++) joints[i * 2] += shift;
   }
 
   /**

@@ -149,8 +149,8 @@ export class KoiPondSimulation {
   }
 
   /**
-   * Size each koi to the browser: well over half a phone's width, easing to
-   * about a third of a wide window. Never too long to come about in its own
+   * Size each koi to the browser: about two fifths of a phone's width, down to
+   * a third of a wide window or less. Never too long to come about in its own
    * water, or it would have to swim behind the text: the first has the water
    * above the text, the second all that is beside it, where there is any.
    */
@@ -159,7 +159,8 @@ export class KoiPondSimulation {
     const water = openWater(layout);
     const longest = Math.max(...this.residents.map(({ body }) => body.length));
     const lap = LAP_RADIUS * 2 * longest;
-    const wanted = Math.min(180 + width * 0.23, water * 1.6) / longest;
+    const wanted =
+      Math.min(36 + width * 0.33, 180 + width * 0.23, water * 1.6) / longest;
     const fit = (room: number) =>
       clamp(Math.min(wanted, room), 1.8, REFERENCE_PITCH * 1.4);
 

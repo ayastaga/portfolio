@@ -23,7 +23,7 @@ export interface Temperament {
 /** Room a nose leaves beside an edge for the body and fins, in cells. */
 export const BERTH = 14;
 /** Room a nose leaves beside the heading and links, in cells. */
-export const TEXT_BERTH = 9;
+export const TEXT_BERTH = 11;
 /** Distance each spine node must keep from the top, in cells. */
 const TOP_ROOM = Array.from({ length: SPINE_SEGMENTS + 1 }, (_, i) => {
   const s = i / SPINE_SEGMENTS;
@@ -35,7 +35,7 @@ const TOP_ROOM = Array.from({ length: SPINE_SEGMENTS + 1 }, (_, i) => {
 /** Tightest circle a koi can swim, in body lengths. */
 export const TURN_RADIUS = 0.24;
 /** Tightest end of a lap: a little easier, to have some turn in hand. */
-export const LAP_RADIUS = 0.28;
+export const LAP_RADIUS = 0.26;
 /** Seconds to lean into a turn, or out of it. */
 const TURN_EASE = 0.2;
 /** Quickest it hurries to a spot, and slowest it turns, in lengths per second. */
@@ -85,6 +85,10 @@ export class Koi {
   /** Direction of a U-turn under way, or 0. */
   private wayRound = 0;
   private settled = false;
+  /** The heading and links, for the body to be eased clear of. */
+  private text: Rect | null = null;
+  /** Too long to turn above the text, so it keeps to the water beside it. */
+  staysBeside = false;
 
   /** Eases from 0, the drawn pose, to 1, swimming freely. */
   private animation = 0;
@@ -177,6 +181,7 @@ export class Koi {
   /** Swim to a point and hover there. */
   swimTo(target: Vec, pond: PondLayout, others: Koi[], dt: number) {
     this.lapAngle = null;
+    this.text = this.blockIn(pond);
     // Stay off the edges, where there would be no room to turn away again
     const side = BERTH * this.cell;
     const mark = this.clearOfText(
@@ -207,6 +212,7 @@ export class Koi {
   /** Swim lap after lap of an oval, a little different every time. */
   lap(oval: Rect, pond: PondLayout, others: Koi[], dt: number) {
     this.settled = false;
+    this.text = this.blockIn(pond);
     const tightest = LAP_RADIUS * this.length;
     const cx = (oval.left + oval.right) / 2;
     const cy = (oval.top + oval.bottom) / 2;
@@ -320,9 +326,17 @@ export class Koi {
     return facing;
   }
 
+  /** The heading and links, with the water above if there is no turning in it. */
+  private blockIn(pond: PondLayout): Rect | null {
+    const block = textBlock(pond, TURN_RADIUS * 2 * this.length);
+    return block && this.staysBeside && block.right !== Infinity
+      ? { ...block, top: -Infinity }
+      : block;
+  }
+
   /** The heading and links with room around them, which koi keep out of. */
   private textIn(pond: PondLayout): Rect | null {
-    const block = textBlock(pond, TURN_RADIUS * 2 * this.length);
+    const block = this.blockIn(pond);
     if (!block) return null;
     const room = TEXT_BERTH * this.cell;
     return { ...block, top: block.top - room, right: block.right + room };
@@ -340,7 +354,7 @@ export class Koi {
   /** Where to aim for to reach a point: round the corner of the text. */
   private wayTo(point: Vec, pond: PondLayout): Vec {
     const text = this.textIn(pond);
-    if (!text || text.right === Infinity) return point;
+    if (!text || text.right === Infinity || this.staysBeside) return point;
     const above = (p: Vec) => p.y <= text.top + 1;
     const beside = (p: Vec) => p.x >= text.right - 1;
     if ((above(this) && above(point)) || (beside(this) && beside(point))) {
@@ -359,11 +373,10 @@ export class Koi {
   }
 
   /** How far into the text a point is, and the way out of it. */
-  private outOfText(x: number, y: number, pond: PondLayout): Vec {
-    const text = this.textIn(pond);
+  private outOfText(x: number, y: number, text: Rect | null, room = 0): Vec {
     if (!text) return { x: 0, y: 0 };
-    const up = y - text.top;
-    const across = text.right - x;
+    const up = y + room - text.top;
+    const across = text.right + room - x;
     if (up <= 0 || across <= 0) return { x: 0, y: 0 };
     return across < up ? { x: across, y: 0 } : { x: 0, y: -up };
   }
@@ -382,7 +395,7 @@ export class Koi {
     const y =
       this.y + (Math.sin(this.heading) + Math.cos(this.heading) * way) * radius;
     const room = BERTH * this.cell;
-    const text = this.outOfText(x, y, pond);
+    const text = this.outOfText(x, y, this.textIn(pond));
     return (
       Math.hypot(text.x, text.y) +
       Math.max(0, room - y) * 2 +
@@ -403,7 +416,7 @@ export class Koi {
       x: Math.max(0, room * 0.7 - x) - Math.max(0, x + room * 0.7 - pond.width),
       y: Math.max(0, room - y) - Math.max(0, y + room * 0.3 - pond.height),
     };
-    const text = this.outOfText(x, y, pond);
+    const text = this.outOfText(x, y, this.textIn(pond));
     // Better to brush the text than to leave the pond
     if (!inward.x && !inward.y) {
       inward.x = text.x;
@@ -458,6 +471,7 @@ export class Koi {
       dt,
     );
     this.keepBelowTop(dt);
+    this.keepOffText(dt);
     this.beatTail(wanted, dt);
   }
 
@@ -507,6 +521,26 @@ export class Koi {
       angles[i] = previous;
       joints[i * 2] = joints[i * 2 - 2] - Math.cos(previous) * segment;
       joints[i * 2 + 1] = joints[i * 2 - 1] - Math.sin(previous) * segment;
+    }
+  }
+
+  /** A last resort: ease the whole body out from behind the text. */
+  private keepOffText(dt: number) {
+    const { joints, cell } = this;
+    let push = { x: 0, y: 0 };
+    for (let i = 0; i <= SPINE_SEGMENTS; i++) {
+      const out = this.outOfText(
+        joints[i * 2],
+        joints[i * 2 + 1],
+        this.text,
+        TOP_ROOM[i] * cell,
+      );
+      if (Math.hypot(out.x, out.y) > Math.hypot(push.x, push.y)) push = out;
+    }
+    const give = 1 - Math.exp(-dt / 0.15);
+    for (let i = 0; i <= SPINE_SEGMENTS; i++) {
+      joints[i * 2] += push.x * give;
+      joints[i * 2 + 1] += push.y * give;
     }
   }
 

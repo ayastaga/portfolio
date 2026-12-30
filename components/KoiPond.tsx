@@ -54,9 +54,11 @@ export default function KoiPond() {
         height: bounds.height,
         protectedRects: obstacles.map((element) => {
           const rect = element.getBoundingClientRect();
+          // Letters start a little below the top of their line
+          const blank = element.tagName === "H2" ? rect.height * 0.1 : 0;
           return {
             left: rect.left - bounds.left,
-            top: rect.top - bounds.top,
+            top: rect.top + blank - bounds.top,
             right: rect.right - bounds.left,
             bottom: rect.bottom - bounds.top,
           };

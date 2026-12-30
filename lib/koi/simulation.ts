@@ -38,7 +38,7 @@ export class KoiPondSimulation {
     const previous = this.layout;
     this.layout = layout;
     if (!layout.width || !layout.height) return;
-    const cell = this.cellFor(layout);
+    const cells = this.cellsFor(layout);
 
     // Follow a window being dragged; after a sudden jump, such as a rotated
     // phone, there may be no graceful way on, so arrange the pond afresh
@@ -49,11 +49,12 @@ export class KoiPondSimulation {
     if (this.started && !jumped) {
       const scaleX = layout.width / previous.width;
       const scaleY = layout.height / previous.height;
-      this.koi.forEach((koi) => koi.rescale(scaleX, scaleY, cell));
+      this.koi.forEach((koi, i) => koi.rescale(scaleX, scaleY, cells[i]));
       this.trails.clear();
     } else {
-      this.compose(layout, cell);
+      this.compose(layout, cells);
     }
+    this.koi[1].staysBeside = cells[1] > cells[0];
     this.homes = this.homesFor(layout);
   }
 
@@ -148,13 +149,28 @@ export class KoiPondSimulation {
   }
 
   /**
-   * Size everything to the browser: koi are well over half a phone's width,
-   * easing to about a third of a wide window, less where the water is shallow.
+   * Size each koi to the browser: well over half a phone's width, easing to
+   * about a third of a wide window. Never too long to come about in its own
+   * water, or it would have to swim behind the text: the first has the water
+   * above the text, the second all that is beside it, where there is any.
    */
-  private cellFor(layout: PondLayout) {
-    const length = Math.min(180 + layout.width * 0.23, openWater(layout) * 1.6);
+  private cellsFor(layout: PondLayout): number[] {
+    const { width, height } = layout;
+    const water = openWater(layout);
     const longest = Math.max(...this.residents.map(({ body }) => body.length));
-    return clamp(length / longest, 1.8, REFERENCE_PITCH * 1.4);
+    const lap = LAP_RADIUS * 2 * longest;
+    const wanted = Math.min(180 + width * 0.23, water * 1.6) / longest;
+    const fit = (room: number) =>
+      clamp(Math.min(wanted, room), 1.8, REFERENCE_PITCH * 1.4);
+
+    const above = fit(water / (BERTH + lap + TEXT_BERTH));
+    const text = textBlock(layout, 0);
+    if (width < NARROW_WIDTH || !text) return [above, above];
+    const beside = Math.min(
+      (width - text.right) / (BERTH + lap + TEXT_BERTH),
+      height / (BERTH * 2 + lap),
+    );
+    return [above, Math.max(above, fit(beside))];
   }
 
   /** The lap each koi swims when left alone: roomy, and clear of the text. */
@@ -186,20 +202,24 @@ export class KoiPondSimulation {
         },
       ];
     }
-    const left = Math.max(width * 0.6, text.right + TEXT_BERTH * cell);
+    // The second koi may be the larger of the two
+    const second = this.koi[1];
+    const edge = BERTH * second.cell;
+    const left = Math.max(width * 0.6, text.right + TEXT_BERTH * second.cell);
+    const right = width - edge;
     return [
       { left: berth, right: width * 0.52, top: berth, bottom: above },
       {
-        left: Math.min(left, across.right - depth),
-        right: across.right,
-        top: berth,
-        bottom: height - berth,
+        left: Math.min(left, right - LAP_RADIUS * 2 * second.length),
+        right,
+        top: edge,
+        bottom: height - edge,
       },
     ];
   }
 
   /** Arrange the koi as they appear in the design reference. */
-  private compose(layout: PondLayout, cell: number) {
+  private compose(layout: PondLayout, cells: number[]) {
     this.koi = this.residents.map(
       ({ body, temperament }, i) =>
         this.koi[i] ?? new Koi(body, temperament, this.random),
@@ -207,12 +227,13 @@ export class KoiPondSimulation {
     this.trails.clear();
     const water = openWater(layout);
     const [first, second] = this.koi;
+    const [one, two] = cells;
     if (layout.width < NARROW_WIDTH) {
-      first.pose(layout.width * 0.42, water * 0.27, cell);
-      second.pose(layout.width * 0.62, water * 0.72, cell);
+      first.pose(layout.width * 0.42, water * 0.27, one);
+      second.pose(layout.width * 0.62, water * 0.66, two);
       return;
     }
-    first.pose(layout.width * 0.44, water * 0.5, cell);
-    second.pose(layout.width * 0.85, layout.height * 0.55, cell);
+    first.pose(layout.width * 0.44, water * 0.5, one);
+    second.pose(layout.width * 0.85, layout.height * 0.55, two);
   }
 }

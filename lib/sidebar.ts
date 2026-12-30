@@ -11,46 +11,36 @@ export interface Role {
   link?: { text: string; href: string };
 }
 
-/** Roles in the homepage column. Lowercase, except names. */
-export const roles: { heading: string; items: Role[] }[] = [
+/** Roles in the homepage column, latest first. Lowercase, except names. */
+export const roles: Role[] = [
   {
-    heading: "currently",
-    items: [
-      {
-        title: "ai & quantum scientist co-op",
-        company: "cibc",
-        detail: "starting january 2027",
-      },
-    ],
+    title: "ai & quantum scientist co-op",
+    company: "cibc",
+    detail: "starting january 2027",
   },
   {
-    heading: "previously",
-    items: [
-      {
-        title: "solutions engineering co-op",
-        company: "intercept",
-        shortName: "intercept",
-        detail:
-          "led development of InterceptOS and the GEO product offering from the ground up.",
-      },
-      {
-        title: "junior application developer",
-        company: "waterloo",
-        shortName: "waterloo",
-        detail: "worked across the full stack of the AQuE platform.",
-        link: {
-          text: "AQuE platform",
-          href: "https://uwaterloo.ca/academic-quality-enhancement/",
-        },
-      },
-      {
-        title: "software development intern",
-        company: "sylphia",
-        shortName: "sylphia",
-        detail:
-          "built Nutrasmart and other full-stack applications from design to production.",
-        link: { text: "Nutrasmart", href: "/work/nutrasmart" },
-      },
-    ],
+    title: "solutions engineering co-op",
+    company: "intercept",
+    shortName: "intercept",
+    detail:
+      "led development of InterceptOS and the GEO product offering from the ground up",
+  },
+  {
+    title: "junior application developer",
+    company: "waterloo",
+    shortName: "waterloo",
+    detail: "worked across the full stack of the AQuE platform",
+    link: {
+      text: "AQuE platform",
+      href: "https://uwaterloo.ca/academic-quality-enhancement/",
+    },
+  },
+  {
+    title: "software development intern",
+    company: "sylphia",
+    shortName: "sylphia",
+    detail:
+      "built Nutrasmart and other full-stack applications from design to production",
+    link: { text: "Nutrasmart", href: "/work/nutrasmart" },
   },
 ];

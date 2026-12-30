@@ -9,6 +9,28 @@ import { links } from "@/lib/site";
 const underlined =
   "text-black underline decoration-foreground/40 decoration-1 underline-offset-[0.2em] transition-colors duration-200 hover:text-custom hover:decoration-custom";
 
+/** Underlined by hand, in one loose stroke as wide as the words. */
+function Penned({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      {children}
+      <svg
+        aria-hidden
+        viewBox="0 0 200 12"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute top-[calc(100%-0.32em)] -left-[1%] h-[0.42em] w-[102%] overflow-visible fill-none stroke-custom stroke-[0.09em]"
+      >
+        <path
+          d="M1 7.5C14 3.6 27 3 39 5.4S61 9.6 76 7.2 101 2.6 117 4.8 141 8.8 156 6.6 183 2.8 199 4.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  );
+}
+
 function Section({
   heading,
   children,
@@ -31,7 +53,7 @@ function Entry({ title, company, shortName, detail, link }: Role) {
   const [before, after] = link ? detail.split(link.text) : [detail];
   return (
     <li className="grid grid-cols-[6em_1fr] items-baseline gap-x-[1.1em]">
-      <div className="text-[0.9em] [&>a]:block">
+      <div className="text-center text-[0.9em] [&>a]:block">
         <CompanyTag id={company}>{shortName}</CompanyTag>
       </div>
       <div>
@@ -62,18 +84,20 @@ export default function Sidebar() {
   return (
     <div className="intro flex flex-1 flex-col justify-between gap-7 text-base leading-[1.45] lg:leading-[1.4] tracking-[0.008em] text-pretty lg:gap-[0.9em] lg:text-[length:clamp(0.9375rem,min(2.3svh,1.45vw),1.875rem)]">
       <div className="space-y-[0.6em] text-black">
-        <p>
-          machine learning engineer & software developer studying computer
-          science{" "}
-          <span className="whitespace-nowrap">
-            @ <CompanyTag id="waterloo">waterloo</CompanyTag>,
-          </span>{" "}
-          <span className="text-muted-foreground">
+        <div>
+          <p>machine learning engineer & software developer</p>
+          <p>
+            studying computer science{" "}
+            <span className="whitespace-nowrap">
+              @ <CompanyTag id="waterloo">waterloo</CompanyTag>
+            </span>
+          </p>
+          <p className="text-muted-foreground">
             interested in inference, optimization, and rl
-          </span>
-        </p>
+          </p>
+        </div>
         <p>
-          incoming ai & quantum scientist{" "}
+          incoming <Penned>ai & quantum scientist</Penned>{" "}
           <span className="whitespace-nowrap">
             @ <CompanyTag id="cibc" />
           </span>

@@ -36,7 +36,7 @@ export default function Clock() {
       <p className="whitespace-nowrap uppercase tabular-nums">
         Toronto {time || "--:--:-- --"}
       </p>
-      <p className="truncate text-muted-foreground lowercase max-md:hidden">
+      <p className="truncate text-muted-foreground lowercase max-lg:hidden">
         {quote || "\u00a0"}
       </p>
     </div>

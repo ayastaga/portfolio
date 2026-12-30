@@ -22,10 +22,14 @@ export default function Navbar() {
       </a>
       <Link
         href="/"
-        aria-label="अगस्त्य, home"
-        className={`${devanagari.className} flex min-h-10 items-center justify-self-start text-xl leading-none whitespace-nowrap text-black transition-colors duration-200 hover:text-custom md:text-2xl`}
+        aria-label="अगस्त्य शर्मा, home"
+        className={`${devanagari.className} flex min-h-10 items-center justify-self-start text-lg leading-[1.15] md:whitespace-nowrap text-black transition-colors duration-200 hover:text-custom md:text-2xl`}
       >
-        <span lang="hi">अगस्त्य</span>
+        {/* On two lines on phones, beside the clock */}
+        <span lang="hi">
+          अगस्त्य <br className="md:hidden" />
+          शर्मा
+        </span>
       </Link>
       <Clock />
       <div className="justify-self-end">

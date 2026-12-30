@@ -41,8 +41,9 @@ export default function PlayPage() {
   return (
     <PageShell className="px-8 pb-24 md:px-12 pt-6 md:pt-8">
       <BlurIn>
-        <h1 className="text-5xl leading-none tracking-[-0.02em] text-black md:text-7xl">Play</h1>
-        <div className="mt-6 grid gap-x-[clamp(2.5rem,4.5vw,5rem)] gap-y-14 border-t pt-6 md:mt-8 lg:grid-cols-[clamp(18rem,24vw,22rem)_minmax(0,1fr)]">
+        {/* The navbar already says where this is */}
+        <h1 className="sr-only">Play</h1>
+        <div className="grid gap-x-[clamp(2.5rem,4.5vw,5rem)] gap-y-14 lg:grid-cols-[clamp(18rem,24vw,22rem)_minmax(0,1fr)]">
           <div className="grid content-start gap-x-12 gap-y-9 text-base leading-normal md:max-lg:grid-cols-2">
             <p className="max-w-[34em] text-base text-pretty text-black md:max-lg:col-span-2">
               a playground for all the things i love. still being built.

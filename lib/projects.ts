@@ -104,7 +104,6 @@ export const projects: Project[] = [
       type: "video",
       src: "/tinyaya.mp4",
       poster: "/posters/tinyaya.jpg",
-      position: "center",
     },
     objective:
       "Test whether compressing a multilingual model weakens its refusals, then test the judge that says so.",

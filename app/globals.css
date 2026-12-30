@@ -201,16 +201,20 @@ a:is(:hover, :focus-visible) > .link-arrow {
   margin-left: 0.2em;
   opacity: 1;
 }
-/* In a sentence, opening it would rewrap the text: the tag goes without, and
-   the hobbies keep theirs open */
-.sentence .link-arrow {
-  display: none;
+/* Narrow columns have no room for it after a role's company */
+@media (width < 80rem) {
+  .role-company .link-arrow {
+    display: none;
+  }
 }
-.hobby > .link-arrow {
-  width: 0.6em;
-  margin-left: 0.2em;
-  color: inherit;
-  opacity: 1;
+/* Always open on touch screens, which have no hover, and in narrow columns,
+   where opening it would rewrap the text */
+@media (hover: none), (width < 80rem) {
+  .hobby > .link-arrow {
+    width: 0.6em;
+    margin-left: 0.2em;
+    opacity: 1;
+  }
 }
 .hobby-pop {
   position: absolute;

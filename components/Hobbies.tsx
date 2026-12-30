@@ -106,45 +106,56 @@ function SmashEmblem() {
   );
 }
 
-const link = {
-  target: "_blank",
-  rel: "noopener noreferrer",
-  className: word,
-};
-const plainWord = `${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`;
-
 /** A sentence whose words show a small scene when pointed at. */
 export default function Hobbies() {
   return (
-    <p className="text-pretty">
-      i like making{" "}
-      <span className="whitespace-nowrap">
-        <a href={links.soundcloud} {...link}>
-          music
-          <LinkArrow className="link-arrow" />
-          <SpinningRecord />
-        </a>
-        ,
+    <p className="mt-3 text-base leading-normal text-pretty min-[90rem]:text-[1.0625rem] min-[110rem]:text-xl">
+      {/* One unbroken line, so the arrows opening in it never rewrap the text */}
+      <span className="xl:block xl:whitespace-nowrap">
+        i like making{" "}
+        <span className="whitespace-nowrap">
+          <a
+            href={links.soundcloud}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={word}
+          >
+            music
+            <LinkArrow className="link-arrow" />
+            <SpinningRecord />
+          </a>
+          ,
+        </span>{" "}
+        taking{" "}
+        <span className="whitespace-nowrap">
+          <a
+            href={links.vsco}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={word}
+          >
+            photos
+            <LinkArrow className="link-arrow" />
+            <FannedPrints />
+          </a>
+          ,
+        </span>{" "}
+        and playing
       </span>{" "}
-      taking{" "}
       <span className="whitespace-nowrap">
-        <a href={links.vsco} {...link}>
-          photos
-          <LinkArrow className="link-arrow" />
-          <FannedPrints />
-        </a>
-        ,
-      </span>{" "}
-      and playing{" "}
-      <span className="whitespace-nowrap">
-        <span className={plainWord}>
+        <span
+          className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
+        >
           pingpong
           <Rally />
         </span>
-        .
+        ,
       </span>{" "}
-      i also love playing{" "}
-      <span className={plainWord}>
+      currently busy building a playground for all the things i love. i also
+      love playing{" "}
+      <span
+        className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
+      >
         ssbu
         <SmashEmblem />
       </span>{" "}

@@ -13,15 +13,9 @@ export interface Role {
 /** The homepage column. Lowercase, except names. */
 export const currently: Role[] = [
   {
-    company: "waterloo",
-    shortName: "waterloo",
-    period: "2025 – present",
-    title: "studying computer science",
-  },
-  {
     company: "cibc",
     period: "from jan 2027",
-    title: "ai & quantum scientist co-op",
+    title: "incoming ai & quantum scientist co-op",
   },
 ];
 

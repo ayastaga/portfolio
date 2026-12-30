@@ -201,7 +201,11 @@ a:is(:hover, :focus-visible) > .link-arrow {
   margin-left: 0.2em;
   opacity: 1;
 }
-/* The hobbies keep theirs open: opening it would rewrap the sentence */
+/* In a sentence, opening it would rewrap the text: the tag goes without, and
+   the hobbies keep theirs open */
+.sentence .link-arrow {
+  display: none;
+}
 .hobby > .link-arrow {
   width: 0.6em;
   margin-left: 0.2em;

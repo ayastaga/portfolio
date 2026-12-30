@@ -141,10 +141,9 @@ export default function Hobbies() {
           pingpong
           <Rally />
         </span>
-        ,
+        .
       </span>{" "}
-      currently busy building a playground for all the things i love. i also
-      love playing{" "}
+      i also love playing{" "}
       <span className={plainWord}>
         ssbu
         <SmashEmblem />

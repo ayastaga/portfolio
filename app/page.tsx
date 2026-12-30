@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <PageShell>
       <Hero />
-      <div className="mx-8 grid gap-x-[clamp(2.5rem,4.5vw,5rem)] gap-y-14 border-t pt-6 pb-20 md:mx-12 lg:grid-cols-[clamp(18rem,25vw,26rem)_minmax(0,1fr)]">
+      <div className="mx-8 grid gap-x-[clamp(2.5rem,4.5vw,5rem)] gap-y-14 border-t pt-6 pb-20 md:mx-12 lg:grid-cols-[clamp(18rem,24vw,22rem)_minmax(0,1fr)]">
         <Pinned>
           <BlurIn>
             <Sidebar />

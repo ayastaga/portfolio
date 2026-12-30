@@ -92,7 +92,7 @@ export default function Sidebar() {
               @ <CompanyTag id="waterloo">waterloo</CompanyTag>
             </span>
           </p>
-          <p className="text-muted-foreground">
+          <p className="mt-[0.35em] text-muted-foreground">
             interested in inference, optimization, and rl
           </p>
         </div>

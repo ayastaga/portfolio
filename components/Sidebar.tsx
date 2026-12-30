@@ -72,17 +72,12 @@ export default function Sidebar() {
         <p className="text-muted-foreground">
           interested in inference, optimization, and rl
         </p>
-        <div>
-          <p>
-            incoming ai & quantum scientist{" "}
-            <span className="whitespace-nowrap">
-              @ <CompanyTag id="cibc" />
-            </span>
-          </p>
-          <p className="text-[0.875em] text-muted-foreground">
-            starting january 2027
-          </p>
-        </div>
+        <p>
+          incoming ai & quantum scientist{" "}
+          <span className="whitespace-nowrap">
+            @ <CompanyTag id="cibc" />
+          </span>
+        </p>
       </div>
       <Section heading="previously">
         <ul className="space-y-[0.75em]">

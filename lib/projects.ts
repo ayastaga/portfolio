@@ -347,7 +347,8 @@ export const projects: Project[] = [
     date: "Sep 2025",
     media: {
       type: "video",
-      src: "/Nutrismart.mp4",
+      // Nutrismart.mp4 at 720p: the original is 62 MB
+      src: "/nutrasmart-web.mp4",
       poster: "/posters/Nutrismart.jpg",
     },
   },

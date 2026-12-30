@@ -1,5 +1,4 @@
 import Image from "next/image";
-import LinkArrow from "@/components/LinkArrow";
 import { links } from "@/lib/site";
 
 const word =
@@ -106,60 +105,51 @@ function SmashEmblem() {
   );
 }
 
-/** A sentence whose words show a small scene when pointed at. */
-export default function Hobbies() {
+const still = `${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`;
+
+/* Sentences whose words show a small scene when pointed at. */
+
+export function Interests() {
   return (
-    <p className="mt-3 text-base leading-normal text-pretty lg:mt-[0.5em] lg:text-[1em] lg:leading-snug">
-      {/* One unbroken line, so the arrows opening in it never rewrap the text */}
-      <span className="xl:block xl:whitespace-nowrap">
-        i like making{" "}
-        <span className="whitespace-nowrap">
-          <a
-            href={links.soundcloud}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={word}
-          >
-            music
-            <LinkArrow className="link-arrow" />
-            <SpinningRecord />
-          </a>
-          ,
-        </span>{" "}
-        taking{" "}
-        <span className="whitespace-nowrap">
-          <a
-            href={links.vsco}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={word}
-          >
-            photos
-            <LinkArrow className="link-arrow" />
-            <FannedPrints />
-          </a>
-          ,
-        </span>{" "}
-        and playing{" "}
-        <span className="whitespace-nowrap">
-          <span
-            className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
-          >
-            pingpong
-            <Rally />
-          </span>
-          ,
-        </span>
-      </span>{" "}
-      currently busy building a playground for all the things i love. i also
-      love playing{" "}
-      <span
-        className={`${word} cursor-default decoration-dotted [@media(hover:none)]:no-underline`}
+    <>
+      i love making{" "}
+      <a
+        href={links.soundcloud}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={word}
       >
+        music
+        <SpinningRecord />
+      </a>
+      , taking{" "}
+      <a
+        href={links.vsco}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={word}
+      >
+        photos
+        <FannedPrints />
+      </a>
+      , and playing{" "}
+      <span className={still}>
+        pingpong
+        <Rally />
+      </span>
+    </>
+  );
+}
+
+export function Smash() {
+  return (
+    <>
+      trying to get into the competitive{" "}
+      <span className={still}>
         ssbu
         <SmashEmblem />
       </span>{" "}
-      & i&apos;m trying to get into the competitive scene :D
-    </p>
+      scene :D
+    </>
   );
 }

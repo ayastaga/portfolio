@@ -49,8 +49,6 @@ Add it to `lib/companies.ts` with a small symbol in `public/images/logos` and a 
 tint. Then use `<CompanyTag id="waterloo" />` in any component or MDX file. To show
 other text, put it inside: `<CompanyTag id="waterloo">UWaterloo</CompanyTag>`.
 
-The homepage column is in `lib/sidebar.ts`, and uses the same ids.
-
 ## Inside MDX
 
 Markdown tables and fenced code with syntax highlighting both work. So do these, without an import:

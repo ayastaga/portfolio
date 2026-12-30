@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { prefersReducedMotion } from "@/lib/utils";
 
 const lerp = (a: number, b: number, n: number) => (1 - n) * a + n * b;
 const distance = (x1: number, y1: number, x2: number, y2: number) =>
@@ -18,9 +18,18 @@ interface TrailImage {
   height: number;
 }
 
+const trailImageSources = [
+  "/photo1.jpg",
+  "/photo2.jpg",
+  "/photo3.jpg",
+  "/photo4.jpg",
+  "/photo5.jpg",
+];
+const imageWidths = [180, 220, 160, 200, 190];
+
 export default function Hero() {
-  const [currentCarouselImage, setCurrentCarouselImage] = useState(0);
   const [trailImages, setTrailImages] = useState<TrailImage[]>([]);
+  const [trailEnabled, setTrailEnabled] = useState(true);
   const heroContainerRef = useRef<HTMLDivElement | null>(null);
 
   const mousePosRef = useRef({ x: 0, y: 0 });
@@ -31,47 +40,6 @@ export default function Hero() {
   const animationFrameRef = useRef<number | null>(null);
   const isMouseInsideRef = useRef(false);
 
-  const carouselImages = [
-    {
-      src: "/photo1.png",
-      alt: "Anima Living - Website",
-    },
-    {
-      src: "/photo2.png",
-      alt: "",
-    },
-    {
-      src: "/photo3.png",
-      alt: "Montara",
-    },
-    {
-      src: "/photo4.png",
-      alt: "",
-    },
-    {
-      src: "/photo5.png",
-      alt: "",
-    },
-  ];
-
-  const trailImageSources = [
-    "/photo1.png",
-    "/photo2.png",
-    "/photo3.png",
-    "/photo4.png",
-    "/photo5.png",
-  ];
-
-  const imageWidths = [180, 220, 160, 200, 190];
-
-  // Carousel effect
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentCarouselImage((prev) => (prev + 1) % carouselImages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Mouse tracking - only within Hero container
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -81,7 +49,6 @@ export default function Hero() {
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
-      // Check if mouse is inside the container
       if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
         isMouseInsideRef.current = true;
         mousePosRef.current = { x, y };
@@ -108,10 +75,11 @@ export default function Hero() {
 
   // Image trail effect
   useEffect(() => {
+    if (!trailEnabled || prefersReducedMotion()) return;
+
     const threshold = 100;
 
     const render = () => {
-      // Only create trails if mouse is inside the container
       if (!isMouseInsideRef.current) {
         animationFrameRef.current = requestAnimationFrame(render);
         return;
@@ -121,19 +89,16 @@ export default function Hero() {
       const lastMousePos = lastMousePosRef.current;
       const cacheMousePos = cachMousePosRef.current;
 
-      // Calculate distance
       const dist = distance(
         mousePos.x,
         mousePos.y,
         lastMousePos.x,
-        lastMousePos.y
+        lastMousePos.y,
       );
 
-      // Lerp cache position
       cacheMousePos.x = lerp(cacheMousePos.x || mousePos.x, mousePos.x, 0.1);
       cacheMousePos.y = lerp(cacheMousePos.y || mousePos.y, mousePos.y, 0.1);
 
-      // Show next image if threshold exceeded
       if (dist > threshold) {
         const imgIndex = imgPositionRef.current;
         const id = Date.now() + Math.random();
@@ -175,14 +140,24 @@ export default function Hero() {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, []);
+  }, [trailEnabled]);
 
   return (
     <div
       ref={heroContainerRef}
-      className="items-center relative overflow-hidden"
+      className="items-center relative overflow-x-clip"
     >
-      <div className="absolute inset-0 pointer-events-none z-">
+      {/* Trail Toggle Button */}
+      <button
+        onClick={() => setTrailEnabled(!trailEnabled)}
+        className="absolute top-50 z-20 p-2 px-4 bg-custom text-white text-sm hover:bg-black transition-colors duration-200 whitespace-nowrap hidden md:block"
+        style={{ writingMode: "vertical-rl" }}
+      >
+        {trailEnabled ? "Disable Trail" : "Enable Trail"}
+      </button>
+
+      {/* Above the navbar, which the images can reach */}
+      <div className="hidden md:flex absolute inset-0 pointer-events-none z-60">
         {trailImages.map((img) => (
           <TrailImage
             key={img.id}
@@ -198,16 +173,27 @@ export default function Hero() {
         ))}
       </div>
 
-      {/* Hero text */}
+      {/* Hero text. In short windows the name shrinks, so that the first projects
+          are in view when the page opens. */}
       <div className="relative w-full h-full flex items-center justify-center pointer-events-none z-0">
-        <span
-          className="font-instrumentserif font-medium text-black leading-[1.4] tracking-[-0.02em] whitespace-nowrap"
-          style={{
-            fontSize: "clamp(48px, 40vw, 500px)",
-          }}
+        <h1
+          style={{ animationDelay: "0.2s" }}
+          className="hero-rise font-instrumentserif font-medium text-black leading-[1.4] tracking-[-0.02em] whitespace-nowrap -mt-[10vw] text-[clamp(48px,35vw,500px)] md:mt-[-0.374em] md:text-[clamp(240px,min(37vw,89svh-260px),540px)]"
         >
-          aga<span className="bg-custom text-white">stya</span>
-        </span>
+          agastya
+        </h1>
+      </div>
+
+      {/* About me */}
+      <div className="mt-4 mb-14 md:-mt-7 md:mb-12 font-ppmontreal max-w-[82%] mx-auto">
+        <p
+          style={{ animationDelay: "0.4s" }}
+          className="hero-rise text-black max-w-3xl lg:max-w-none text-xl md:text-3xl xl:text-[min(2.5vw,2.25rem)] xl:leading-tight"
+        >
+          I&apos;m a machine learning engineer & software developer from
+          Toronto, interested in inference, optimization, and RL. Seeking 2027
+          internships.
+        </p>
       </div>
     </div>
   );
@@ -251,7 +237,7 @@ function TrailImage({
 
     requestAnimationFrame(() => {
       if (img) {
-        img.style.transition = "transform 2s cubic-bezier(0.16, 1, 0.3, 1)";
+        img.style.transition = "transform cubic-bezier(0.16, 1, 0.3, 1)";
         img.style.transform = `translate(${finalX}px, ${finalY}px)`;
       }
     });

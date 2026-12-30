@@ -105,7 +105,6 @@ export default function VinylPlayer() {
     let live = true;
     let widget: Widget | null = null;
     let retry = 0;
-    const events = ["ready", "play", "pause", "finish", "playProgress"];
 
     const list = (attempt = 0) =>
       widget?.getSounds((found) => {
@@ -128,6 +127,7 @@ export default function VinylPlayer() {
         widgetRef.current = widget;
         widget.bind("ready", () => list());
         widget.bind("play", () => {
+          if (!live) return;
           window.clearTimeout(patience.current);
           setPlaying(true);
           setStarted(true);
@@ -135,10 +135,11 @@ export default function VinylPlayer() {
           rewind.current = false;
           widget?.getCurrentSoundIndex((current) => live && setIndex(current));
         });
-        widget.bind("pause", () => setPlaying(false));
-        widget.bind("finish", () => setPlaying(false));
-        widget.bind("playProgress", ({ currentPosition }) =>
-          setPosition(currentPosition),
+        widget.bind("pause", () => live && setPlaying(false));
+        widget.bind("finish", () => live && setPlaying(false));
+        widget.bind(
+          "playProgress",
+          ({ currentPosition }) => live && setPosition(currentPosition),
         );
       })
       .catch(() => live && setStatus("failed"));
@@ -147,7 +148,9 @@ export default function VinylPlayer() {
       live = false;
       window.clearTimeout(retry);
       window.clearTimeout(patience.current);
-      events.forEach((event) => widget?.unbind(event));
+      // Its frame has left the page by now, so messages to it, even to unbind,
+      // would throw
+      widget = null;
       widgetRef.current = null;
     };
   }, []);

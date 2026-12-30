@@ -11,7 +11,6 @@ export interface Sound {
 
 export interface Widget {
   bind(event: string, listener: (data: { currentPosition: number }) => void): void;
-  unbind(event: string): void;
   play(): void;
   pause(): void;
   skip(index: number): void;

@@ -52,7 +52,7 @@ function Entry({ title, company, shortName, detail, link }: Role) {
 /** Who I am, beside the projects. Sizes are relative to the text's own. */
 export default function Sidebar() {
   return (
-    <div className="intro flex flex-1 flex-col justify-between gap-5 text-base leading-[1.5] tracking-[0.008em] text-pretty lg:gap-[1.1em] lg:text-[length:clamp(0.9375rem,min(2.15svh,1.45vw),1.625rem)] lg:leading-[1.4]">
+    <div className="intro flex flex-1 flex-col justify-between gap-5 text-base leading-[1.5] tracking-[0.008em] text-pretty lg:gap-[1.1em] lg:text-[length:clamp(0.9375rem,min(2.05svh,1.45vw),1.625rem)] lg:leading-[1.4]">
       <div>
         <p className="text-[1.125em] text-black">
           machine learning engineer & software developer studying computer

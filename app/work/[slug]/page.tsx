@@ -47,7 +47,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <PageShell className="px-8 pb-24 md:px-12">
       <PageBar back="Work" backHref="/work" title={title} />
-      <article className="pt-6 md:pt-10">
+      <article className="pt-4 md:pt-0">
         <header className="grid items-end gap-x-12 gap-y-10 lg:grid-cols-2">
           <BlurIn step={1}>
             <p className="label">

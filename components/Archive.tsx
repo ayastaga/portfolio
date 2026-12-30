@@ -73,7 +73,7 @@ export default function Archive({ projects }: { projects: ProjectSummary[] }) {
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-start justify-between gap-x-10 border-b pb-2 text-sm md:mt-10">
+      <div className="flex flex-wrap items-start justify-between gap-x-10 border-b pb-2 text-sm">
         <div
           role="group"
           aria-label="Category"

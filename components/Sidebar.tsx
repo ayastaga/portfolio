@@ -84,7 +84,7 @@ export default function Sidebar() {
   return (
     <div className="intro flex flex-1 flex-col justify-between gap-7 text-base leading-[1.45] lg:leading-[1.4] tracking-[0.008em] text-pretty lg:gap-[0.9em] lg:text-[length:clamp(0.9375rem,min(2.3svh,1.45vw),1.875rem)]">
       <div className="space-y-[0.6em] text-black">
-        <div>
+        <div className="space-y-[0.35em]">
           <p>machine learning engineer & software developer</p>
           <p>
             studying computer science{" "}
@@ -92,7 +92,7 @@ export default function Sidebar() {
               @ <CompanyTag id="waterloo">waterloo</CompanyTag>
             </span>
           </p>
-          <p className="mt-[0.35em] text-muted-foreground">
+          <p className="text-muted-foreground">
             interested in inference, optimization, and rl
           </p>
         </div>

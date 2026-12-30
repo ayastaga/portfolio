@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import ArticleBody from "@/components/ArticleBody";
 import BlurIn from "@/components/BlurIn";
 import PageBar from "@/components/PageBar";
-import { ReturnLink } from "@/components/BackLink";
 import PageShell from "@/components/PageShell";
 import ProjectMedia from "@/components/ProjectMedia";
 import { getHeadings } from "@/lib/headings";
@@ -47,7 +46,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <PageShell className="px-8 pb-24 md:px-12">
-      <PageBar back="Work" title={title} />
+      <PageBar back="Work" backHref="/work" title={title} />
       <article className="pt-6 md:pt-10">
         <header className="grid items-end gap-x-12 gap-y-10 lg:grid-cols-2">
           <BlurIn step={1}>
@@ -80,7 +79,6 @@ export default async function ProjectPage({ params }: Props) {
               <ProjectMedia
                 media={media}
                 sizes="(min-width: 64rem) 45vw, 90vw"
-                className="aspect-[16/10]"
               />
             </BlurIn>
           )}
@@ -126,9 +124,9 @@ export default async function ProjectPage({ params }: Props) {
         aria-label="More projects"
         className="mt-24 flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4 border-t pt-6 md:mt-36"
       >
-        <ReturnLink className={`tap-area text-lg ${quietLink}`}>
+        <Link href="/work" className={`tap-area text-lg ${quietLink}`}>
           All projects
-        </ReturnLink>
+        </Link>
         <Link
           href={`/work/${next.slug}`}
           className="text-3xl tracking-[-0.01em] transition-colors duration-200 hover:text-custom md:text-5xl"

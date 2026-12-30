@@ -4,8 +4,8 @@ import type { ProjectMedia as Media } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 /**
- * A project's video or image, cropped to fill the box given by `className`.
- * Crops keep the left edge, where the logos are.
+ * A project's video or image in a 16:10 frame. Crops keep the left edge, where
+ * the logos are, unless the project says otherwise with `position` or `backdrop`.
  */
 export default function ProjectMedia({
   media,
@@ -16,18 +16,23 @@ export default function ProjectMedia({
   sizes: string;
   className?: string;
 }) {
+  const { position = "left", backdrop } = media;
+  const fit = cn("object-cover", backdrop && "object-contain");
+
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden border border-foreground/10 bg-foreground/[0.03]",
+        "relative aspect-[16/10] w-full overflow-hidden border border-foreground/10 bg-foreground/[0.03]",
         className,
       )}
+      style={{ backgroundColor: backdrop }}
     >
       {media.type === "video" ? (
         <LazyVideo
           src={media.src}
           poster={media.poster}
-          className="h-full w-full object-cover object-left"
+          className={cn("h-full w-full", fit)}
+          style={{ objectPosition: position }}
         />
       ) : (
         <Image
@@ -35,7 +40,8 @@ export default function ProjectMedia({
           alt=""
           fill
           sizes={sizes}
-          className="object-cover object-left"
+          className={cn(fit, backdrop && "p-[4%]")}
+          style={{ objectPosition: position }}
         />
       )}
     </div>

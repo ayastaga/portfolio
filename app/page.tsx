@@ -1,21 +1,23 @@
 import BlurIn from "@/components/BlurIn";
 import Hero from "@/components/Hero";
 import PageShell from "@/components/PageShell";
-import ProjectGrid from "@/components/ProjectGrid";
-import Sidebar, { AboutMe } from "@/components/Sidebar";
+import Pinned from "@/components/Pinned";
+import SelectedWork from "@/components/SelectedWork";
+import Sidebar from "@/components/Sidebar";
 
 export default function Home() {
   return (
     <PageShell>
       <Hero />
-      <div className="grid gap-x-12 gap-y-14 px-8 pb-20 md:px-12 lg:grid-cols-[minmax(0,33fr)_minmax(0,67fr)]">
-        <BlurIn className="pinned lg:self-start">
-          <Sidebar />
-        </BlurIn>
+      <div className="mx-8 grid gap-x-[clamp(2.5rem,4.5vw,5rem)] gap-y-14 border-t pt-6 pb-20 md:mx-12 lg:grid-cols-[clamp(18rem,25vw,26rem)_minmax(0,1fr)]">
+        <Pinned>
+          <BlurIn>
+            <Sidebar />
+          </BlurIn>
+        </Pinned>
         <div id="work" className="min-w-0 scroll-mt-24 md:scroll-mt-8">
-          <ProjectGrid />
+          <SelectedWork />
         </div>
-        <AboutMe className="lg:hidden" />
       </div>
     </PageShell>
   );

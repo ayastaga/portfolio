@@ -1,12 +1,7 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
 
-const nextConfig: NextConfig = {
-  // The list of projects used to be a page of its own
-  redirects: async () => [
-    { source: "/work", destination: "/#work", permanent: false },
-  ],
-};
+const nextConfig: NextConfig = {};
 
 // Turbopack needs plugins by name, with serializable options
 const withMDX = createMDX({

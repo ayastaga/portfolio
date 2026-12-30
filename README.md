@@ -13,9 +13,10 @@ npm run build
 
 | Path | What it holds |
 | --- | --- |
-| `lib/projects.ts` | Every project, most important first |
+| `lib/projects.ts` | Every project, most important first. The first six are on the homepage |
+| `lib/categories.ts` | The filters on the work page |
 | `content/work/*.mdx` | The page behind each project |
-| `lib/sidebar.ts` | Roles in the pinned homepage column |
+| `lib/sidebar.ts` | Roles in the homepage column |
 | `lib/companies.ts` | Companies that `<CompanyTag>` can mention |
 | `lib/quotes.ts` | Navbar thoughts, one picked at random per page load |
 | `lib/site.ts` | Contact links, navigation, site metadata |
@@ -25,7 +26,7 @@ npm run build
 ## Add a project
 
 1. Add an entry to `projects` in `lib/projects.ts`. Its place in the list is its
-   place on the homepage.
+   place in the archive, and the first six (`FEATURED_COUNT`) are on the homepage.
 2. Write `content/work/<slug>.mdx`, which becomes `/work/<slug>`. The build fails
    without it. With three or more `##` headings, the page gets a table of contents.
 
@@ -33,7 +34,8 @@ npm run build
 the evidence (`source`).
 
 `media` is the video or image on the card and the page. `cover` replaces it on the
-card only. Give each video a poster. A video loads only when its card is on screen, but large files
+card only. Every frame is 16:10: `position` says what to keep when it crops, and
+`backdrop` shows the whole picture on a color instead. Give each video a poster. A video loads only when its card is on screen, but large files
 still cost visitors data, so compress new ones:
 
 ```bash

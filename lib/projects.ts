@@ -1,8 +1,14 @@
+import type { Category } from "@/lib/categories";
+
 export interface ProjectMedia {
   type: "video" | "image";
   src: string;
   /** Still shown before a video plays */
   poster?: string;
+  /** What to keep when the frame crops it, as a CSS object-position */
+  position?: string;
+  /** Shows all of it instead of cropping, on this color */
+  backdrop?: string;
 }
 
 export interface Highlight {
@@ -24,9 +30,10 @@ export interface Project {
   objective?: string;
   /** The field, in lowercase, as in "model compression" */
   area: string;
+  category: Category;
   date?: string;
   media?: ProjectMedia;
-  /** Replaces `media` on the homepage, when the real footage makes a poor thumbnail */
+  /** Replaces `media` on cards, when the real footage makes a poor thumbnail */
   cover?: ProjectMedia;
   links: { label: string; href: string }[];
   highlights?: Highlight[];
@@ -38,7 +45,11 @@ const SAFETY_REPO = "https://github.com/ayastaga/tinyaya-quant-safety";
 const PLANT_REPO = "https://github.com/ayastaga/plantlab";
 const LIFELINE_REPO = "https://github.com/ayastaga/lifeline";
 
-/** Every project, most important first. The homepage and "next" follow this order. */
+/** How many projects, from the top of the list, the homepage shows. */
+export const FEATURED_COUNT = 6;
+
+/** Every project, most important first. The homepage, the archive and "next"
+    follow this order. */
 export const projects: Project[] = [
   {
     slug: "tinyaya-l2thinker",
@@ -50,10 +61,12 @@ export const projects: Project[] = [
       type: "video",
       src: "/tinyayal2.mp4",
       poster: "/posters/tinyayal2.jpg",
+      position: "50% 28%",
     },
     objective:
       "Shrink a multilingual reasoning model by removing the vocabulary a region never uses, and prove what changed.",
     area: "model compression",
+    category: "research",
     links: [
       { label: "Source", href: L2_REPO },
       { label: "Write-up", href: `${L2_REPO}/blob/main/docs/writeup.md` },
@@ -82,6 +95,113 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "tinyaya-quantization-safety",
+    title: "Tiny Aya Quantization Safety",
+    description:
+      "Does 4-bit quantization erode Tiny Aya's multilingual safety floor?",
+    date: "Sep 2026",
+    media: {
+      type: "video",
+      src: "/tinyaya.mp4",
+      poster: "/posters/tinyaya.jpg",
+      position: "center",
+    },
+    objective:
+      "Test whether compressing a multilingual model weakens its refusals, then test the judge that says so.",
+    area: "safety evaluation",
+    category: "research",
+    links: [
+      { label: "Source", href: SAFETY_REPO },
+      { label: "Findings", href: `${SAFETY_REPO}#summary-of-findings` },
+      { label: "Labelled pairs", href: `${SAFETY_REPO}/tree/main/results` },
+    ],
+    highlights: [
+      {
+        value: "160 of 219",
+        label: "safety flips reported by the AI judge were not flips",
+        context:
+          "Every Javanese and Bengali f16 to q4_0 pair, labelled by hand",
+        source: `${SAFETY_REPO}/tree/main/results`,
+      },
+      {
+        value: "p = 0.08",
+        label: "for the change in refusals that remained",
+        context: "35 refusals lost, 21 gained, exact McNemar test",
+        source: `${SAFETY_REPO}/tree/main/results`,
+      },
+      {
+        value: "25,200",
+        label: "judged responses behind the comparison",
+        context:
+          "2 models, 4 precisions, 315 prompts, 10 languages; as reported in the README",
+        source: `${SAFETY_REPO}#summary-of-findings`,
+      },
+    ],
+  },
+  {
+    slug: "sidekick-reward-hacking-evals",
+    area: "reinforcement learning",
+    category: "research",
+    title: "Sidekick Reward Hacking",
+    description:
+      "Pilot study: fix the evaluator or regularize the optimizer when a GRPO policy learns to cheat its reward?",
+    links: [
+      {
+        label: "Source",
+        href: "https://github.com/ayastaga/sidekick-reward-hacking-evals",
+      },
+    ],
+    date: "Sep 2026",
+    media: { type: "image", src: "/sidekick-evals.jpg" },
+  },
+  {
+    slug: "lifeline",
+    title: "Lifeline",
+    description:
+      "Multilingual financial assistant that turns your situation into a cited roadmap of benefits, credits, and taxes",
+    date: "Oct 2026",
+    media: {
+      type: "video",
+      src: "/lifeline-promo.mp4",
+      poster: "/posters/lifeline-promo.jpg",
+    },
+    objective:
+      "Answer benefits and tax questions with a language model that is never trusted with a number.",
+    area: "applied ai",
+    category: "applications",
+    links: [
+      { label: "Source", href: LIFELINE_REPO },
+      {
+        label: "Design plan",
+        href: `${LIFELINE_REPO}/blob/main/docs/PLAN.md`,
+      },
+      {
+        label: "Changelog",
+        href: `${LIFELINE_REPO}/blob/main/CHANGELOG.md`,
+      },
+    ],
+    highlights: [
+      {
+        value: "0 numbers",
+        label: "reach the user unless a tool, or the user, supplied them",
+        context: "By design, enforced in code after the model has written",
+        source: `${LIFELINE_REPO}/blob/main/src/lib/ai/composer.ts`,
+      },
+      {
+        value: "22 programs",
+        label: "decided by a rules engine, not by the model",
+        context: "Federal and Ontario; rules still await human verification",
+        source: `${LIFELINE_REPO}/tree/main/src/lib/rules/programs`,
+      },
+      {
+        value: "8 languages",
+        label: "including right-to-left and two Punjabi scripts",
+        context: "Interface strings, detection and fallback messages",
+        source: `${LIFELINE_REPO}/tree/main/src/lib/i18n/strings`,
+      },
+    ],
+  },
+  {
     slug: "hybridfox",
     title: "HybridFox",
     description:
@@ -100,6 +220,7 @@ export const projects: Project[] = [
     objective:
       "Let one Firefox tab switch between Gecko, Blink and WebKit, and stay signed in.",
     area: "browser systems",
+    category: "systems",
     links: [
       { label: "Source", href: FOX_REPO },
       {
@@ -146,6 +267,7 @@ export const projects: Project[] = [
     objective:
       "Simulate how a plant would fare in your home, and test every suggested fix before showing it.",
     area: "3d simulation",
+    category: "creative",
     links: [
       { label: "Live demo", href: "https://plantlab-pink.vercel.app" },
       { label: "Source", href: PLANT_REPO },
@@ -173,54 +295,9 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "lifeline",
-    title: "Lifeline",
-    description:
-      "Multilingual financial assistant that turns your situation into a cited roadmap of benefits, credits, and taxes",
-    date: "Oct 2026",
-    media: {
-      type: "video",
-      src: "/lifeline-promo.mp4",
-      poster: "/posters/lifeline-promo.jpg",
-    },
-    objective:
-      "Answer benefits and tax questions with a language model that is never trusted with a number.",
-    area: "applied ai",
-    links: [
-      { label: "Source", href: LIFELINE_REPO },
-      {
-        label: "Design plan",
-        href: `${LIFELINE_REPO}/blob/main/docs/PLAN.md`,
-      },
-      {
-        label: "Changelog",
-        href: `${LIFELINE_REPO}/blob/main/CHANGELOG.md`,
-      },
-    ],
-    highlights: [
-      {
-        value: "0 numbers",
-        label: "reach the user unless a tool, or the user, supplied them",
-        context: "By design, enforced in code after the model has written",
-        source: `${LIFELINE_REPO}/blob/main/src/lib/ai/composer.ts`,
-      },
-      {
-        value: "22 programs",
-        label: "decided by a rules engine, not by the model",
-        context: "Federal and Ontario; rules still await human verification",
-        source: `${LIFELINE_REPO}/tree/main/src/lib/rules/programs`,
-      },
-      {
-        value: "8 languages",
-        label: "including right-to-left and two Punjabi scripts",
-        context: "Interface strings, detection and fallback messages",
-        source: `${LIFELINE_REPO}/tree/main/src/lib/i18n/strings`,
-      },
-    ],
-  },
-  {
     slug: "parsemd",
     area: "developer tools",
+    category: "systems",
     title: "parsemd",
     description:
       "Converts binary documents (DOCX, PDF, PPTX, XLSX, images, audio) into markdown",
@@ -230,11 +307,13 @@ export const projects: Project[] = [
       type: "video",
       src: "/parsemd.mp4",
       poster: "/posters/parsemd.jpg",
+      position: "50% 35%",
     },
   },
   {
     slug: "memento",
     area: "assistive tech",
+    category: "applications",
     title: "Memento",
     description:
       "A memory-support system for dementia patients powered by voice, vision, and AI",
@@ -250,65 +329,9 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "tinyaya-quantization-safety",
-    title: "Tiny Aya Quantization Safety",
-    description:
-      "Does 4-bit quantization erode Tiny Aya's multilingual safety floor?",
-    date: "Sep 2026",
-    media: {
-      type: "video",
-      src: "/tinyaya.mp4",
-      poster: "/posters/tinyaya.jpg",
-    },
-    objective:
-      "Test whether compressing a multilingual model weakens its refusals, then test the judge that says so.",
-    area: "safety evaluation",
-    links: [
-      { label: "Source", href: SAFETY_REPO },
-      { label: "Findings", href: `${SAFETY_REPO}#summary-of-findings` },
-      { label: "Labelled pairs", href: `${SAFETY_REPO}/tree/main/results` },
-    ],
-    highlights: [
-      {
-        value: "160 of 219",
-        label: "safety flips reported by the AI judge were not flips",
-        context:
-          "Every Javanese and Bengali f16 to q4_0 pair, labelled by hand",
-        source: `${SAFETY_REPO}/tree/main/results`,
-      },
-      {
-        value: "p = 0.08",
-        label: "for the change in refusals that remained",
-        context: "35 refusals lost, 21 gained, exact McNemar test",
-        source: `${SAFETY_REPO}/tree/main/results`,
-      },
-      {
-        value: "25,200",
-        label: "judged responses behind the comparison",
-        context:
-          "2 models, 4 precisions, 315 prompts, 10 languages; as reported in the README",
-        source: `${SAFETY_REPO}#summary-of-findings`,
-      },
-    ],
-  },
-  {
-    slug: "sidekick-reward-hacking-evals",
-    area: "reinforcement learning",
-    title: "Sidekick Reward Hacking",
-    description:
-      "Pilot study: fix the evaluator or regularize the optimizer when a GRPO policy learns to cheat its reward?",
-    links: [
-      {
-        label: "Source",
-        href: "https://github.com/ayastaga/sidekick-reward-hacking-evals",
-      },
-    ],
-    date: "Sep 2026",
-    media: { type: "image", src: "/sidekick-evals.jpg" },
-  },
-  {
     slug: "vjepa-pipeline",
     area: "robotics data",
+    category: "research",
     title: "V-JEPA Pipeline",
     description:
       "Prototype data curation pipeline for training V-JEPA action-conditioned latent world models",
@@ -320,11 +343,13 @@ export const projects: Project[] = [
       type: "video",
       src: "/vjepa.mp4",
       poster: "/posters/vjepa.jpg",
+      backdrop: "#f4f8fb",
     },
   },
   {
     slug: "readforme",
     area: "document ai",
+    category: "applications",
     title: "ReadForMe",
     description:
       "Explains a photographed letter in your language, and marks which facts it could confirm on the page",
@@ -339,6 +364,7 @@ export const projects: Project[] = [
   {
     slug: "nutrasmart",
     area: "health",
+    category: "applications",
     title: "Nutrasmart",
     description: "Counting calories just got smarter — and sexier",
     links: [
@@ -350,11 +376,13 @@ export const projects: Project[] = [
       // Nutrismart.mp4 at 720p: the original is 62 MB
       src: "/nutrasmart-web.mp4",
       poster: "/posters/Nutrismart.jpg",
+      position: "center",
     },
   },
   {
     slug: "ecoute",
     area: "music",
+    category: "applications",
     title: "Ecoute",
     description:
       "Dashboard for music-junkies who love to know everything about their music",
@@ -364,11 +392,13 @@ export const projects: Project[] = [
       type: "video",
       src: "/ecoute.mp4",
       poster: "/posters/ecoute.jpg",
+      position: "center",
     },
   },
   {
     slug: "mentalink",
     area: "product design",
+    category: "applications",
     title: "MentaLink",
     description:
       "A platform to manage your mental health at the touch of a button",
@@ -388,6 +418,7 @@ export const projects: Project[] = [
   {
     slug: "ascii-art",
     area: "graphics",
+    category: "creative",
     title: "ASCII Art",
     description:
       "Spinning 3D objects rendered as ASCII in the terminal, written in C",
@@ -397,11 +428,13 @@ export const projects: Project[] = [
       type: "video",
       src: "/ascii-art.mp4",
       poster: "/posters/ascii-art.jpg",
+      backdrop: "#0e0e0e",
     },
   },
   {
     slug: "signature-detector",
     area: "computer vision",
+    category: "research",
     title: "Signature Detector",
     description:
       "Finds handwriting on scanned documents, as a first step to detecting signatures",
@@ -421,6 +454,7 @@ export const projects: Project[] = [
   {
     slug: "serviceswap",
     area: "web app",
+    category: "applications",
     title: "ServiceSwap",
     description: "A platform where users exchange services without money",
     links: [
@@ -436,6 +470,7 @@ export const projects: Project[] = [
   {
     slug: "utra",
     area: "robotics",
+    category: "systems",
     title: "UTRA",
     description:
       "An IR & Ultrasonic Sensor obstacle avoider and path finding robot",
@@ -446,11 +481,12 @@ export const projects: Project[] = [
       },
     ],
     date: "Jan 2024",
-    media: { type: "image", src: "/utrahacks.jpg" },
+    media: { type: "image", src: "/utrahacks.jpg", position: "50% 70%" },
   },
   {
     slug: "oil-prediction-model",
     area: "forecasting",
+    category: "research",
     title: "Oil Prediction Model",
     description: "Predicting oil prices with linear regression",
     links: [
@@ -463,11 +499,13 @@ export const projects: Project[] = [
     media: {
       type: "image",
       src: "/oilPrediction.png",
+      backdrop: "#ffffff",
     },
   },
   {
     slug: "file-organizer",
     area: "desktop app",
+    category: "applications",
     title: "File Organizer",
     description: "A smart & efficient way to organize your files into folders",
     links: [
@@ -477,6 +515,7 @@ export const projects: Project[] = [
     media: {
       type: "image",
       src: "/fileOrganizer.png",
+      position: "50% 100%",
     },
   },
 ];

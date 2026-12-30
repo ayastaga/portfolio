@@ -1,8 +1,6 @@
-import Link from "next/link";
 import Clock from "@/components/Clock";
 import MobileMenu from "@/components/MobileMenu";
-import ScrambleText from "@/components/ScrambleText";
-import { navItems } from "@/lib/site";
+import NavLinks from "@/components/NavLinks";
 
 export default function Navbar() {
   return (
@@ -15,24 +13,7 @@ export default function Navbar() {
         Skip to content
       </a>
       <Clock />
-      <nav aria-label="Main" className="hidden md:block">
-        <ul className="flex items-center gap-6 text-sm tracking-wider uppercase">
-          {navItems.map(({ label, href, external }) => (
-            <li key={label}>
-              <Link
-                href={href}
-                className="inline-block py-2 transition-colors duration-200 hover:text-custom"
-                {...(external && {
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-                })}
-              >
-                <ScrambleText text={label} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <NavLinks />
       <MobileMenu />
     </header>
   );

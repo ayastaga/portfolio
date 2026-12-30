@@ -42,19 +42,7 @@
   color: #ffffff;
 }
 
-/* Stays in view while the projects scroll, in windows tall enough to show it all.
-   The column is taller on narrower screens, where its text wraps more. */
-@media (min-width: 64rem) and (min-height: 60rem),
-  (min-width: 80rem) and (min-height: 49rem) {
-  .pinned {
-    position: sticky;
-    top: 2rem;
-    height: calc(100svh - 4rem);
-    max-height: 62rem;
-  }
-}
-
-/* The small print: dates, project numbers and fields */
+/* The small print: dates and project fields */
 @utility label {
   font-size: 0.875rem;
   line-height: 1.4;
@@ -88,15 +76,6 @@
 
 .hero-rise {
   animation: rise 0.3s cubic-bezier(0.61, 1, 0.88, 1) backwards;
-}
-
-/* Project cards rise as they scroll in, where the browser supports it */
-@supports (animation-timeline: view()) {
-  .scroll-rise {
-    animation: rise linear backwards;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
 }
 
 /* Mobile menu slides down from the top */
@@ -178,20 +157,12 @@ a:is(:hover, :focus-visible) > .link-arrow {
   margin-left: 0.2em;
   opacity: 1;
 }
-/* Narrow columns have no room for it after a role's company */
-@media (width < 80rem) {
-  .role-company .link-arrow {
-    display: none;
-  }
-}
-/* Always open on touch screens, which have no hover, and in narrow columns,
-   where opening it would rewrap the text */
-@media (hover: none), (width < 80rem) {
-  .hobby > .link-arrow {
-    width: 0.6em;
-    margin-left: 0.2em;
-    opacity: 1;
-  }
+/* The hobbies keep theirs open: opening it would rewrap the sentence */
+.hobby > .link-arrow {
+  width: 0.6em;
+  margin-left: 0.2em;
+  color: inherit;
+  opacity: 1;
 }
 .hobby-pop {
   position: absolute;

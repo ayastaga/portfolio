@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { prefersReducedMotion } from "@/lib/utils";
 
 /** Muted loop that loads and plays only while on screen. */
@@ -9,11 +9,13 @@ export default function LazyVideo({
   poster,
   label,
   className,
+  style,
 }: {
   src: string;
   poster?: string;
   label?: string;
   className?: string;
+  style?: CSSProperties;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -44,6 +46,7 @@ export default function LazyVideo({
       playsInline
       preload="none"
       className={className}
+      style={style}
     />
   );
 }

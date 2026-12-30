@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* PP Neue Montreal sets everything; Instrument Serif is only for "agastya" */
+  /* PP Neue Montreal sets everything; Instrument Serif is only for
+     "agastya" and the AS logo */
   --font-sans: var(--font-pp-montreal);
   --font-ppmontreal: var(--font-pp-montreal);
   --font-instrumentserif: var(--font-instrument-serif);

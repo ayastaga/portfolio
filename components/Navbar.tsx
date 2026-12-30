@@ -1,14 +1,7 @@
 import Link from "next/link";
-import { Tiro_Devanagari_Hindi } from "next/font/google";
 import Clock from "@/components/Clock";
 import MobileMenu from "@/components/MobileMenu";
 import NavLinks from "@/components/NavLinks";
-
-/** Only for the name in the corner; no other font here has Devanagari. */
-const devanagari = Tiro_Devanagari_Hindi({
-  weight: "400",
-  subsets: ["devanagari"],
-});
 
 export default function Navbar() {
   return (
@@ -22,13 +15,20 @@ export default function Navbar() {
       </a>
       <Link
         href="/"
-        aria-label="अगस्त्य शर्मा, home"
-        className={`${devanagari.className} flex min-h-10 items-center justify-self-start text-lg leading-[1.15] md:whitespace-nowrap text-black transition-colors duration-200 hover:text-custom md:text-2xl`}
+        aria-label="Agastya Sharma, home"
+        className="flex min-h-10 items-center gap-1.5 justify-self-start text-black transition-colors duration-200 hover:text-custom md:items-baseline md:gap-3"
       >
-        {/* On two lines on phones, beside the clock */}
-        <span lang="hi">
-          अगस्त्य <br className="md:hidden" />
-          शर्मा
+        {/* The logo of the browser tab, as text so that it is always sharp */}
+        <span
+          aria-hidden
+          className="font-instrumentserif text-3xl leading-none tracking-[-0.03em]"
+        >
+          AS
+        </span>
+        {/* On two lines on phones, and no room beside the clock on the smallest */}
+        <span className="text-xs leading-tight max-[22.5rem]:hidden md:text-base md:whitespace-nowrap">
+          agastya <br className="md:hidden" />
+          sharma
         </span>
       </Link>
       <Clock />

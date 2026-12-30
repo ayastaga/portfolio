@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import {
+  startTransition,
+  useState,
+  ViewTransition,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import ProjectCard, { type ProjectSummary } from "@/components/ProjectCard";
 import { categories, type Category } from "@/lib/categories";
@@ -83,7 +88,9 @@ export default function Archive({ projects }: { projects: ProjectSummary[] }) {
             <Choice
               key={id}
               selected={id === filter}
-              onSelect={() => setFilter((remembered.filter = id))}
+              onSelect={() =>
+                startTransition(() => setFilter((remembered.filter = id)))
+              }
             >
               {name}
             </Choice>
@@ -94,7 +101,9 @@ export default function Archive({ projects }: { projects: ProjectSummary[] }) {
             <Choice
               key={id}
               selected={id === view}
-              onSelect={() => setView((remembered.view = id))}
+              onSelect={() =>
+                startTransition(() => setView((remembered.view = id)))
+              }
             >
               {id}
             </Choice>
@@ -105,28 +114,36 @@ export default function Archive({ projects }: { projects: ProjectSummary[] }) {
         {shown.length} projects
       </p>
 
-      {view === "grid" ? (
-        <ul className="grid gap-x-6 gap-y-10 pt-6 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((project) => (
-            <li key={project.slug}>
-              <ProjectCard
-                project={project}
-                heading="h2"
-                details
-                sizes="(min-width: 80rem) 31vw, (min-width: 48rem) 45vw, 90vw"
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="divide-y">
-          {shown.map((project) => (
-            <li key={project.slug}>
-              <ProjectRow project={project} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Another tab changes the list the way another page would */}
+      <ViewTransition
+        key={`${view} ${filter}`}
+        enter="page"
+        exit="page"
+        default="none"
+      >
+        {view === "grid" ? (
+          <ul className="grid gap-x-6 gap-y-10 pt-6 md:grid-cols-2 xl:grid-cols-3">
+            {shown.map((project) => (
+              <li key={project.slug}>
+                <ProjectCard
+                  project={project}
+                  heading="h2"
+                  details
+                  sizes="(min-width: 80rem) 31vw, (min-width: 48rem) 45vw, 90vw"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="divide-y">
+            {shown.map((project) => (
+              <li key={project.slug}>
+                <ProjectRow project={project} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </ViewTransition>
     </>
   );
 }

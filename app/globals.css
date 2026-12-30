@@ -138,10 +138,22 @@
 ::view-transition-new(.page) {
   animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
-/* The footer, when it is in view */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.3s;
+}
+/* A shorter page brings the footer into view, once what covered it has gone */
+#contact {
+  view-transition-name: footer;
+}
+::view-transition-group(footer) {
+  animation: none;
+}
+::view-transition-old(footer) {
+  display: none;
+}
+::view-transition-new(footer) {
+  animation: page-fade 0.35s ease-out 0.14s both;
 }
 .navbar {
   view-transition-name: navbar;

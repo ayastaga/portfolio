@@ -32,11 +32,11 @@ export default function Clock() {
   const quote = useSyncExternalStore(never, pickQuote, () => "");
 
   return (
-    <div className="min-w-0 text-center text-xs tracking-wider sm:text-sm">
-      <p className="whitespace-nowrap uppercase tabular-nums">
+    <div className="flex min-w-0 items-baseline gap-x-4 text-xs lowercase sm:text-sm lg:text-base">
+      <p className="whitespace-nowrap text-black tabular-nums">
         Toronto {time || "--:--:-- --"}
       </p>
-      <p className="truncate text-muted-foreground lowercase max-lg:hidden">
+      <p className="truncate text-muted-foreground max-xl:hidden">
         {quote || "\u00a0"}
       </p>
     </div>

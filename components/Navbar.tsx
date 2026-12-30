@@ -5,8 +5,9 @@ import NavLinks from "@/components/NavLinks";
 
 export default function Navbar() {
   return (
-    // Stays in reach on phones, where pages are long
-    <header className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 bg-background px-8 py-5 md:relative md:items-baseline md:gap-x-4 md:px-12 md:py-8">
+    // Stays in reach on phones, where pages are long. On wide screens it shares
+    // the homepage's columns, so the clock starts where the projects do
+    <header className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 bg-background px-8 py-5 md:relative md:items-baseline md:px-12 md:pt-6 md:pb-5 lg:grid-cols-[minmax(0,38.5fr)_minmax(0,61.5fr)] lg:gap-x-10">
       <a
         href="#main"
         className="absolute top-2 left-8 z-10 -translate-y-20 bg-foreground px-4 py-2 text-sm text-background focus:translate-y-0 md:left-12"
@@ -31,10 +32,12 @@ export default function Navbar() {
           sharma
         </span>
       </Link>
-      <Clock />
-      <div className="justify-self-end">
-        <NavLinks />
-        <MobileMenu />
+      <div className="contents lg:flex lg:items-baseline lg:justify-between lg:gap-x-10">
+        <Clock />
+        <div className="justify-self-end">
+          <NavLinks />
+          <MobileMenu />
+        </div>
       </div>
     </header>
   );

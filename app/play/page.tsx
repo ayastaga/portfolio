@@ -29,7 +29,6 @@ const photos = [
   },
   { src: "/photo2.jpg", alt: "A bright light over a road through a wet window" },
   { src: "/photo3.jpg", alt: "Trees and parked cars seen through a dark window" },
-  { src: "/photo1.jpg", alt: "A person with glasses, in profile" },
 ];
 
 const experiments = projects.filter(({ category }) => category === "creative");
@@ -83,14 +82,17 @@ export default function PlayPage() {
                   <LinkArrow className="ml-1 inline-block size-[0.65em]" />
                 </a>
               </div>
-              <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+              <ul className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-6">
                 {photos.map(({ src, alt }) => (
-                  <li key={src} className="relative aspect-[4/3]">
+                  <li
+                    key={src}
+                    className="relative aspect-[4/3] first:col-span-2 md:col-span-2 md:nth-[n+4]:col-span-3"
+                  >
                     <Image
                       src={src}
                       alt={alt}
                       fill
-                      sizes="(min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 45vw"
+                      sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 45vw, 90vw"
                       className="object-cover"
                     />
                   </li>

@@ -1,13 +1,20 @@
+import BlurIn from "@/components/BlurIn";
 import Hero from "@/components/Hero";
 import PageShell from "@/components/PageShell";
 import ProjectGrid from "@/components/ProjectGrid";
+import Sidebar from "@/components/Sidebar";
 
 export default function Home() {
   return (
     <PageShell>
       <Hero />
-      <div id="work" className="scroll-mt-24 px-8 pb-20 md:scroll-mt-8 md:px-12">
-        <ProjectGrid />
+      <div className="grid gap-x-12 gap-y-14 px-8 pb-20 md:px-12 lg:grid-cols-[minmax(0,33fr)_minmax(0,67fr)]">
+        <BlurIn className="pinned lg:self-start">
+          <Sidebar />
+        </BlurIn>
+        <div id="work" className="min-w-0 scroll-mt-24 md:scroll-mt-8">
+          <ProjectGrid />
+        </div>
       </div>
     </PageShell>
   );

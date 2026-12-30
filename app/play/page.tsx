@@ -3,6 +3,7 @@ import Image from "next/image";
 import BlurIn from "@/components/BlurIn";
 import LinkArrow from "@/components/LinkArrow";
 import PageShell from "@/components/PageShell";
+import VinylPlayer from "@/components/VinylPlayer";
 import ProjectCard from "@/components/ProjectCard";
 import { projects } from "@/lib/projects";
 import { links } from "@/lib/site";
@@ -46,20 +47,22 @@ export default function PlayPage() {
             <p className="max-w-[34em] text-base text-pretty text-black md:max-lg:col-span-2">
               a playground for all the things i love. still being built.
             </p>
-            <section>
-              <h2 className="mb-3 label">music</h2>
-              <p>
-                what i make ends up on{" "}
+            <section aria-labelledby="music" className="md:max-lg:col-span-2">
+              <div className="mb-3 flex items-baseline justify-between gap-6">
+                <h2 id="music" className="label">
+                  music i made
+                </h2>
                 <a
                   href={links.soundcloud}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tap-area whitespace-nowrap text-black underline decoration-foreground/40 underline-offset-[0.2em] transition-colors duration-200 hover:text-custom"
+                  className={`${outLink} shrink-0`}
                 >
                   soundcloud
-                  <LinkArrow className="ml-[0.2em] inline-block size-[0.6em] align-[0.05em]" />
+                  <LinkArrow className="ml-1 inline-block size-[0.65em]" />
                 </a>
-              </p>
+              </div>
+              <VinylPlayer />
             </section>
           </div>
 

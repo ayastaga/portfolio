@@ -128,6 +128,50 @@
   }
 }
 
+/* The record player: 33 rpm, and an arm that swings over before it follows */
+.vinyl {
+  transform-origin: 66px 60px;
+  animation: record-spin 1.8s linear infinite;
+}
+.tonearm {
+  transform-origin: 134px 22px;
+  transition: rotate 0.9s cubic-bezier(0.45, 0, 0.15, 1);
+}
+.groove {
+  height: 1.5rem;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(
+      to right,
+      var(--custom) var(--played),
+      var(--border) var(--played)
+    )
+    center / 100% 2px no-repeat;
+}
+.groove:disabled {
+  cursor: default;
+}
+.groove::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--custom);
+}
+.groove::-moz-range-thumb {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--custom);
+}
+.groove:disabled::-webkit-slider-thumb {
+  background: var(--dot);
+}
+.groove:disabled::-moz-range-thumb {
+  background: var(--dot);
+}
+
 /* Hobby words: a small scene pops up over the word on hover or focus. Not on
    touch screens, where a tap would leave it open. */
 @media (hover: none) {

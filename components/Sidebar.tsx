@@ -51,9 +51,7 @@ export default function Sidebar({ className }: { className?: string }) {
     >
       <p className="sentence max-w-[34em] text-base text-pretty text-black md:max-lg:col-span-2 md:max-lg:text-lg">
         i&apos;m a computer science student at{" "}
-        <CompanyTag id="waterloo">waterloo</CompanyTag> from toronto, interested
-        in machine learning systems, inference, optimization, and building
-        things. seeking 2027 internships.
+        <CompanyTag id="waterloo">waterloo</CompanyTag>.
       </p>
       <Section heading="currently">
         <Roles roles={currently} />

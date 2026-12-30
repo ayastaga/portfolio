@@ -52,13 +52,13 @@ function Section({
 function Entry({ title, company, shortName, detail, link }: Role) {
   const [before, after] = link ? detail.split(link.text) : [detail];
   return (
-    <li className="grid grid-cols-[6em_1fr] lg:grid-cols-[6.4em_1fr] items-baseline gap-x-[1.1em] lg:gap-x-[1.8em]">
+    <li className="grid grid-cols-[6em_1fr] lg:grid-cols-[6.4em_14.6em] lg:justify-between items-baseline gap-x-[1.1em] lg:gap-x-0">
       <div className="text-center text-[0.9em] [&>a]:block">
         <CompanyTag id={company}>{shortName}</CompanyTag>
       </div>
       <div>
         <h3 className="text-black">{title}</h3>
-        <p className="text-[0.95em] text-muted-foreground">
+        <p className="text-[0.95em] text-muted-foreground lg:text-[1em]">
           {before}
           {link && (
             <Link
@@ -79,14 +79,19 @@ function Entry({ title, company, shortName, detail, link }: Role) {
   );
 }
 
-/** Who I am, beside the projects: a block in the middle of its column, with its
-    lines aligned left. Sizes are relative to the text's own. */
+/**
+ * Who I am, beside the projects. On wide screens it spans the name above end to
+ * end: the first line is sized to reach across, and what I did keeps to the
+ * right edge. Other sizes are relative to the text's own.
+ */
 export default function Sidebar() {
   return (
-    <div className="intro flex flex-1 lg:self-center flex-col justify-between text-base leading-[1.43] tracking-[0.008em] lg:tracking-[0.02em] text-pretty lg:text-[length:clamp(0.9375rem,min(2.17svh,1.45vw),1.875rem)]">
-      <div className="text-black">
+    <div className="intro flex flex-1 flex-col max-lg:mx-auto max-lg:w-fit justify-between text-base leading-[1.43] tracking-[0.008em] lg:tracking-[0.02em] text-pretty lg:text-[length:max(0.9rem,min(2.08svh,4.2cqi))]">
+      <div className="text-black lg:text-[length:4.6cqi]">
         <div>
-          <p>machine learning engineer & software developer</p>
+          <p className="lg:whitespace-nowrap">
+            machine learning engineer & software developer
+          </p>
           <p>
             studying computer science{" "}
             <span className="whitespace-nowrap">

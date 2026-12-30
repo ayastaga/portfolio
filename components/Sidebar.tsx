@@ -33,16 +33,16 @@ function Penned({ children }: { children: ReactNode }) {
 
 function Section({
   heading,
+  className,
   children,
 }: {
   heading: string;
+  className: string;
   children: ReactNode;
 }) {
   return (
-    <section>
-      <h2 className="mb-[0.55em] text-[0.875em] text-muted-foreground">
-        {heading}
-      </h2>
+    <section className={className}>
+      <h2 className="text-[0.875em] text-muted-foreground">{heading}</h2>
       {children}
     </section>
   );
@@ -79,12 +79,13 @@ function Entry({ title, company, shortName, detail, link }: Role) {
   );
 }
 
-/** Who I am, beside the projects. Sizes are relative to the text's own. */
+/** Who I am, beside the projects: a block in the middle of its column, with its
+    lines aligned left. Sizes are relative to the text's own. */
 export default function Sidebar() {
   return (
-    <div className="intro flex flex-1 flex-col justify-between gap-7 text-base leading-[1.45] lg:leading-[1.4] tracking-[0.008em] text-pretty lg:gap-[0.9em] lg:text-[length:clamp(0.9375rem,min(2.3svh,1.45vw),1.875rem)]">
-      <div className="space-y-[0.6em] text-black">
-        <div className="space-y-[0.35em]">
+    <div className="intro flex flex-1 flex-col justify-between text-base leading-[1.43] tracking-[0.008em] text-pretty lg:text-[length:clamp(0.9375rem,min(2.17svh,1.45vw),1.875rem)]">
+      <div className="text-black">
+        <div>
           <p>machine learning engineer & software developer</p>
           <p>
             studying computer science{" "}
@@ -92,30 +93,30 @@ export default function Sidebar() {
               @ <CompanyTag id="waterloo">waterloo</CompanyTag>
             </span>
           </p>
-          <p className="text-muted-foreground">
+          <p className="mt-[0.48em] text-muted-foreground">
             interested in inference, optimization, and rl
           </p>
         </div>
-        <p>
+        <p className="mt-[0.67em]">
           incoming <Penned>ai & quantum scientist</Penned>{" "}
           <span className="whitespace-nowrap">
             @ <CompanyTag id="cibc" />
           </span>
         </p>
       </div>
-      <Section heading="previously">
-        <ul className="space-y-[0.75em]">
+      <Section heading="previously" className="mt-[1.77em]">
+        <ul className="mt-[0.8em] space-y-[0.97em]">
           {roles.map((role) => (
             <Entry key={role.title} {...role} />
           ))}
         </ul>
       </Section>
-      <Section heading="outside of work">
-        <p className="text-black">
+      <Section heading="outside of work" className="mt-[1.4em]">
+        <p className="mt-[0.24em] text-black">
           <Hobbies />
         </p>
       </Section>
-      <p className="flex items-center gap-[0.7em]">
+      <p className="mt-[1.52em] flex items-center gap-[0.7em]">
         <span aria-hidden className="size-[0.45em] rounded-full bg-custom" />
         <a href={links.email} className={underlined}>
           seeking 2027 internships

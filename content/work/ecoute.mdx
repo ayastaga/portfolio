@@ -1,0 +1,11 @@
+## What it does
+
+Ecoute shows what your Spotify account knows about you. Sign in, and you can see your top artists and tracks over four weeks, six months or a year, along with your recent listening, playlists, shows, audiobooks and music news.
+
+It also suggests songs for a playlist. Spotify no longer offers its audio features to new apps, so suggestions come from a separate dataset of song attributes.
+
+## How it works
+
+The app is Flask and Jinja, with SQLite for storage. For recommendations, nine attributes such as energy, danceability and acousticness are put on the same scale, and songs are ranked by cosine similarity to the one you start from.
+
+The suggestions are limited by that dataset: a song that is not in it cannot be recommended. The app runs locally and is not deployed.

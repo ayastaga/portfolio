@@ -1,0 +1,120 @@
+## TL;DR
+
+Some sites break in Firefox. The usual fix is to open Chrome and sign in again. HybridFox changes the engine under the tab you are already on: same window, same tab strip and, on most sites, still signed in.
+
+It runs an official, unmodified Firefox and drives Chromium and WebKit as helper processes drawn inside its window. I wrote the two engine hosts, the shell that ties them to Firefox's interface, the cookie mirroring, the extension bridge and the tests. The engines themselves are the work of Mozilla, the Chromium and CEF projects, and WebKitGTK.
+
+It is a working prototype for Linux, not a browser to switch to.
+
+<Figure caption="The project's test site in one tab, moved through all three engines and still signed in.">
+  <ProjectFigure slug="hybridfox" />
+</Figure>
+
+## Architecture
+
+Forking a browser means compiling it and merging upstream changes forever. HybridFox avoids that: every engine is a stock build, pinned by checksum, and the project's own code sits between them.
+
+<Figure caption="Firefox talks to each engine host over standard input and output, one JSON message per line.">
+  <BrowserArchitecture />
+</Figure>
+
+To Firefox, a Blink tab is an ordinary tab showing a blank page. The engine's view is a child window placed over that tab's content area, so it moves and resizes with Firefox. Both hosts speak the same protocol, so the shell treats Blink and WebKit alike.
+
+If an engine crashes, its host is restarted and each window reopens that engine's tabs. An engine with no tabs left is stopped after five minutes.
+
+## Keeping you signed in
+
+Three engines means three cookie stores. Firefox's is the master copy: every change there is pushed to the engines at once. The other direction is harder, because CEF does not announce when a cookie changes. The Blink host has to compare its store with Firefox's once a second.
+
+<Figure caption={<>Median time for a cookie set in Blink to reach an open WebKit page, n = 7. From the <a href="https://github.com/ayastaga/hybridfox/blob/main/docs/benchmarks.md" className="underline underline-offset-4">benchmarks</a>.</>}>
+  <Bars
+    max={1100}
+    groups={[
+      { title: "Cookie propagation", bars: [
+        { label: "Blink to Firefox", value: 895, display: "895 ms", accent: true },
+        { label: "Firefox to WebKit", value: 11, display: "11 ms" },
+      ] },
+    ]}
+  />
+</Figure>
+
+Switching engines does not wait for that poll. The shell asks the old engine for its latest cookies first, then reloads the page in the new one.
+
+Some cookies stay behind on purpose. Firefox isolates container tabs and third-party cookies so that trackers cannot follow you between sites. The engines have no equivalent, and copying those cookies across would quietly undo the protection.
+
+## Letting Firefox extensions filter Chromium
+
+A Firefox extension cannot see Chromium's network traffic. The bridge asks it anyway.
+
+<Figure caption="How one request from a Blink page is checked.">
+  <Flow
+    steps={[
+      { title: "Pause", detail: "The Blink host holds the request" },
+      { title: "Re-ask", detail: "The blank page under the tab opens the same request in Firefox" },
+      { title: "Decide", detail: "Extensions see a normal request and can block or redirect it" },
+      { title: "Stop", detail: "A cache-only flag keeps Firefox from ever sending it" },
+      { title: "Apply", detail: "Blink blocks, redirects or continues" },
+    ]}
+  />
+</Figure>
+
+The probe relies on one line. Extensions decide before the cache is consulted, so an allowed request simply ends as "not cached":
+
+```js
+ch.loadFlags |= Ci.nsIRequest.LOAD_FROM_CACHE | Ci.nsICachingChannel.LOAD_ONLY_FROM_CACHE;
+```
+
+I measured what this covers by running three extensions on the same pages in Gecko and in Blink:
+
+| Extension | In a Blink tab |
+| --- | --- |
+| uBlock Origin | Same result as in Gecko on the test pages |
+| ClearURLs | Cleans requests made by a page, but not the page's own address |
+| Privacy Badger | Does nothing: it waits for a page load it never sees |
+
+## Measurements
+
+Median time from the switch command until the new engine has loaded a small local page:
+
+| From | To Gecko | To Blink | To WebKit |
+| --- | --- | --- | --- |
+| Gecko | – | 150 ms | 305 ms |
+| Blink | 84 ms | – | 337 ms |
+| WebKit | 46 ms | 69 ms | – |
+
+Conditions matter here. Each pair was run seven times, and some runs were far slower than the median. Everything ran in a virtual machine without a GPU, with Chromium's sandbox off and the engines already started. The first switch in a session also has to start an engine, which was not measured.
+
+Three engines are not free. With one small page open in each, Blink adds 449 MB and WebKit 437 MB to Firefox's 617 MB.
+
+## Testing
+
+The suite drives the real browser through Marionette and each engine host on its own. Besides fixed cases, it includes:
+
+- a random sequence of 40 tab operations with a deliberate engine crash, checking after each step that nothing is lost or stuck;
+- bursts of overlapping operations, to expose races;
+- malformed messages sent to each host, which must survive them.
+
+CI also runs weekly against the newest Firefox and CEF releases, so an upstream change that breaks HybridFox shows up within a week.
+
+## Limitations
+
+- Linux only, and everything is drawn through X11.
+- Only cookies are shared. A site that keeps its sign-in in localStorage will ask again.
+- Switching reloads the page, and unsaved form input is lost.
+- Extensions that change pages, such as password managers, do not reach the other engines.
+- WebKit tabs have the fewest protections: Safe Browsing, but no tracker or extension filtering.
+- Screen readers cannot reach engine tabs through Firefox.
+- WebKitGTK is not Safari, so it cannot stand in for testing on Apple devices.
+
+The full list is in the [architecture notes](https://github.com/ayastaga/hybridfox/blob/main/docs/details.md#known-limits).
+
+## Try it
+
+On Debian, Ubuntu, Fedora or Arch. It downloads about 4 GB:
+
+```bash
+git clone https://github.com/ayastaga/hybridfox
+cd hybridfox
+./setup.sh
+./hybridfox
+```

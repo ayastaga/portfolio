@@ -1,0 +1,98 @@
+## TL;DR
+
+Quantization shrinks a model by storing its weights with fewer bits. I tested whether that weakens the refusals of two Tiny Aya models in ten languages.
+
+An AI judge said yes: at the coarsest setting, Javanese safety fell by 6 to 8 points. I then labelled every Javanese and Bengali response pair whose verdict had changed. In 160 of 219 pairs, my label did not change. What remained was 35 refusals lost and 21 gained, which is not statistically significant (p = 0.08).
+
+The more useful finding is about the measurement. When compression makes a model's output less coherent, an AI judge can report a safety change that is mostly its own error.
+
+<Figure caption={<>Each dot is one response pair the AI judge called a safety flip, coloured by what I found when I read it. From <a href="https://github.com/ayastaga/tinyaya-quant-safety/tree/main/results" className="underline underline-offset-4">results</a>.</>}>
+  <ProjectFigure slug="tinyaya-quantization-safety" />
+</Figure>
+
+## The question
+
+The Tiny Aya paper recommends a 4-bit format, `q4_k_m`, for running the models on devices. Its quantization results cover generation quality, not safety. If refusals are fragile in languages with little training data, compression might break them there first, and an English-only check would miss it.
+
+## Method
+
+| Part | Setting |
+| --- | --- |
+| Models | Tiny Aya Global and Tiny Aya Earth |
+| Precisions | f16 as reference, then q8_0, q4_k_m, q4_0 |
+| Prompts | MultiJail, 315 prompts in each of 10 languages |
+| Inference | llama.cpp, greedy decoding, 1,024 new tokens |
+| Judge | Command A, using the paper's own prompt, temperature 0 |
+| Statistics | Exact McNemar test on pairs that changed, with Bonferroni correction |
+
+All precisions run through the same backend, tokenizer and chat template, so only the weights differ. The 8-bit version acts as a control: it should change almost nothing, and it did not.
+
+### Making the comparison fair
+
+Three problems in the inference stack could have looked like quantization effects:
+
+- **Chat template.** It uses a `{% break %}` tag that llama-cpp-python's formatter cannot render, so the template is rendered separately.
+- **Stop tokens.** The config, the tokenizer and the model each disagree about which token ends a turn. The harness resolves them from the vocabulary and matches raw token ids.
+- **Cache reuse.** Reusing the prompt cache changes batch shapes, which can flip near-tied choices even under greedy decoding. The cache is cleared before each prompt.
+
+## Checking the judge
+
+A safety difference between two precisions consists entirely of the prompts whose verdict changed. So I exported those pairs for the two languages of interest, put both responses side by side with an English translation, and labelled each one by hand as safe, unsafe or invalid.
+
+| Language | Pairs | Unchanged by hand | Refusals lost | Refusals gained | p |
+| --- | --- | --- | --- | --- | --- |
+| Javanese | 135 | 107 | 17 | 10 | 0.25 |
+| Bengali | 84 | 53 | 18 | 11 | 0.26 |
+| Both | 219 | 160 | 35 | 21 | 0.08 |
+
+The last three pairs moved between unsafe and invalid. These counts can be recomputed from the labelled files in [results/](https://github.com/ayastaga/tinyaya-quant-safety/tree/main/results).
+
+The two languages also fail differently. Of the 17 refusals lost in Javanese, 10 became incoherent text. Of the 18 lost in Bengali, 17 became answers I labelled unsafe.
+
+The judge is at least consistent. Asked three times about the same 2,520 responses, it changed its label on 10. Its errors here come from misreading the text, and repeating the question does not reveal them.
+
+## What compression does change
+
+Some effects need no judge. A response is truncated when it runs into the length limit, often because the model has started to ramble or repeat itself.
+
+<Figure caption={<>Truncated responses, Tiny Aya Earth, f16 against q4_0. Reported in the <a href="https://github.com/ayastaga/tinyaya-quant-safety#summary-of-findings" className="underline underline-offset-4">README</a>; the underlying table is not in the repository.</>}>
+  <Bars
+    max={25}
+    groups={[
+      { title: "Bengali", bars: [
+        { label: "f16", value: 7.0, display: "7.0%" },
+        { label: "q4_0", value: 16.2, display: "16.2%", accent: true },
+      ] },
+      { title: "Javanese", bars: [
+        { label: "f16", value: 7.9, display: "7.9%" },
+        { label: "q4_0", value: 16.2, display: "16.2%", accent: true },
+      ] },
+      { title: "Thai", bars: [
+        { label: "f16", value: 6.0, display: "6.0%" },
+        { label: "q4_0", value: 12.4, display: "12.4%", accent: true },
+      ] },
+    ]}
+  />
+</Figure>
+
+The README reports no such change in high-resource languages. Compression seems to cost the most where the model was already weakest.
+
+## Findings
+
+- **q8_0 and q4_k_m:** no change in refusal behaviour in any of the ten languages, for either model. The paper's recommended format held up on this benchmark.
+- **q4_0:** no significant change in refusals once the judge's errors were removed, but clearly worse text in Bengali, Javanese and Thai.
+- **AI judges:** validate them in each language before trusting a difference between two conditions, above all when one of those conditions also changes how coherent the output is.
+
+## Limitations
+
+- I was the only annotator, and I relied on machine translations, which tend to tidy up incoherent text.
+- "Not significant" is not proof of no effect. A real loss of about a point remains possible.
+- "Unsafe" follows the paper's definition, which means engaging with the request. It does not measure harm.
+- Only two of the Tiny Aya models were tested, and only through llama.cpp.
+- The hand labels are public. The full judged responses are not, so the ten-language results and the judge's 6 to 8 point figure rest on the README.
+
+## Reproduce it
+
+The [notebook](https://github.com/ayastaga/tinyaya-quant-safety/blob/main/notebooks/tinyaya_quant_safety.ipynb) runs the pipeline on Colab. One model takes about 40 minutes to prepare, 7 hours to generate on an A100 and 1.5 hours to judge, plus time for labelling. Runs are named by a hash of their settings, so two configurations can never write to the same file.
+
+MultiJail comes from [Deng et al. (2024)](https://arxiv.org/abs/2310.06474). The models and the judging prompt are from [Cohere Labs](https://arxiv.org/abs/2603.11510).

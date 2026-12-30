@@ -1,0 +1,108 @@
+## TL;DR
+
+Lifeline helps people in Ontario find the benefits, credits and accounts they qualify for, in eight languages. Its users might be newcomers, students, parents or gig workers, and a confident wrong answer could cost them money.
+
+So the language model only routes and explains. A rules engine decides eligibility, calculators do the arithmetic, and a final check removes any sentence containing a number that no tool returned and the user never mentioned.
+
+It is a prototype. The rules have not yet been verified by a person, and the tests that call the real model had not been run at the last release.
+
+<Figure caption="The web app. The note under the estimate, “Rules not yet checked by a person”, is part of the interface.">
+  <Shot
+    src="/work/lifeline/desktop.png"
+    alt="Lifeline in a desktop browser: a chat on the left, and on the right a profile awaiting confirmation above a plan of benefits with links to official pages."
+    width={1360}
+    height={1000}
+  />
+</Figure>
+
+## Who decides what
+
+Prompting a model to be careful makes errors rarer. It does not rule them out. I drew the line in the architecture instead, by giving each kind of claim an owner that is not the model:
+
+| Question | Answered by |
+| --- | --- |
+| Do I qualify? | Rules engine, using only facts the user has confirmed |
+| How much is it? | Facts table, with a source for each value |
+| What would I get? | Calculators for grants, room and tax set-asides |
+| How does it work? | Retrieval over official government pages |
+| Which tool, in what words? | The model |
+
+## One turn, end to end
+
+<Figure caption="The model may call up to six rounds of tools, at temperature 0, before it writes.">
+  <Flow
+    steps={[
+      { title: "Understand", detail: "Detect language and script" },
+      { title: "Look up", detail: "Call rules, facts, search and calculators" },
+      { title: "Draft", detail: "The model explains the results" },
+      { title: "Check", detail: "Match every number to a source" },
+      { title: "Cite", detail: "Code attaches the official links" },
+    ]}
+  />
+</Figure>
+
+### The number check
+
+The check gathers every number from the tool results, the user's message and their profile. Then it reads the draft one sentence at a time:
+
+```ts
+const nums = extractNumbers(body);
+const bad = nums.filter((n) => !allowed.has(norm(n)));
+if (bad.length === 0) return sentence;
+```
+
+A sentence with an unknown number is replaced by a pointer to the official page. In this example from the test suite, $240 was returned by the calculator and stays. The model multiplied it by 18 on its own, so that sentence goes:
+
+<Figure caption="The draft and what the user sees. The struck-out sentence is replaced by the one after it.">
+  <ProjectFigure slug="lifeline" />
+</Figure>
+
+Recognizing a number is the hard part. `8,157`, `8 157`, `146,66` and `30k` all have to parse, and so do Devanagari, Gurmukhi and Arabic-Indic digits.
+
+Links work the same way. Any the model writes are stripped, and citations are built from tool results on an allowlist of government domains.
+
+### "Unknown" is not "no"
+
+An assistant that treats missing information as a negative will wrongly tell people they do not qualify. In the rules engine an absent fact never satisfies a condition, and a program without the facts it needs returns "need more info" and names them. The next question is then chosen by how much of the plan its answer would unblock.
+
+Facts picked up from conversation or a bank statement also wait for the user to confirm them before any rule can use them.
+
+### Retrieval
+
+Official pages are split by heading into chunks of about 500 tokens. Search combines vector similarity with keyword rank, weighted 70 to 30. Below a confidence threshold it returns nothing except a link to the official page.
+
+## Eight languages
+
+English, French, Mandarin, Hindi, Urdu, Punjabi, Arabic and Spanish. Punjabi is supported in both Gurmukhi and Shahmukhi, and the layout mirrors for right-to-left scripts. Every fallback message is translated, so a blocked sentence does not switch the reply into English.
+
+<Figure caption="The interface in Urdu.">
+  <Shot
+    src="/work/lifeline/urdu.png"
+    alt="The Lifeline web app in Urdu, with the layout mirrored for right-to-left reading."
+    width={1360}
+    height={1000}
+  />
+</Figure>
+
+For voice, replies pass through the same check before they are spoken, and the speech layer cannot alter the text.
+
+## What it costs
+
+- **No live typing.** Each sentence has to be checked first, so the chat shows progress messages rather than words as they are generated.
+- **Correct sentences can be lost.** If the model derives a true figure itself, such as a monthly amount from a yearly one, it is still removed.
+- **More to maintain.** Every program is a hand-written rule file that has to follow changes in policy.
+
+## Testing
+
+The changelog for version 0.2.0 lists 90 passing tests, covering rules, calculators, number parsing, language detection and the voice pipeline. The account calculators are tested against the Canada Revenue Agency's own worked examples. A scripted stand-in for the model lets the whole pipeline run offline.
+
+A separate set of 50 questions checks the real model: whether it uses the right tools, cites a source, refuses out-of-scope requests and stays in the right language.
+
+## Limitations
+
+- All 22 program files are still flagged for human verification against official pages.
+- The 50-question set and the audio set had not been run as of the 0.2.0 changelog, so I have no measured accuracy to report.
+- The number check reads digits. An amount spelled out in words would pass, and program names are not checked at all.
+- The check proves that a number has a source. It cannot prove that the sentence uses it correctly.
+- The mobile app had been type-checked and bundled, but not run on a device.
+- It covers Ontario and federal programs only. It provides general information, not tax, legal or financial advice.

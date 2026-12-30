@@ -1,0 +1,87 @@
+## TL;DR
+
+Plant care advice is mostly general: "bright, indirect light", "water when dry". Plant Lab answers a narrower question. Given this plant, in this spot, with this care, what happens over the next few months, and what should change first?
+
+You set up a plant in a 3D greenhouse, choose its light, water, pot and soil, and run time forward. A simulation engine works out each day, scores the setup, and tests every suggested fix by running the simulation again.
+
+The model is an estimate. Its thresholds are approximate ranges from horticultural guidance, and it has not been checked against real plants.
+
+## One simulated day
+
+<Figure caption="Each day starts from the state the previous one left behind.">
+  <Flow
+    steps={[
+      { title: "Surroundings", detail: "Light, temperature and humidity, with small drifts" },
+      { title: "Water", detail: "What the plant and soil lose, and what drains" },
+      { title: "Roots", detail: "How much air is left around them" },
+      { title: "Growth", detail: "Leaves emerge, expand, yellow and drop" },
+      { title: "Score", detail: "Five factors, and what limits the plant" },
+    ]}
+  />
+</Figure>
+
+Overwatering shows why the steps depend on each other. Water does not harm the plant directly. It fills the air gaps in the soil, roots without air decline, and declining roots take up less water, so a plant can wilt in wet soil. How fast that happens depends on the pot, the mix and whether there are drainage holes.
+
+Small daily changes in temperature and humidity come from a seeded function, not a random one. The same setup always gives the same result, so two runs can be compared.
+
+## Fixes are tested, not listed
+
+Each problem suggests a few concrete changes. The engine applies each one to a copy of the setup, simulates the same period again, and drops any that do not raise the score:
+
+```ts
+for (const c of candidates(config, result)) {
+  const trial = runSimulation(applyPatch(config, c.patch), result.durationDays);
+  const delta = trial.overall - result.overall;
+  if (delta >= 1) recs.push({ ...c, scoreDelta: delta, newOverall: trial.overall });
+}
+```
+
+This only works because the engine is quick. A 180-day run took about 1 ms on my laptop.
+
+<Figure caption={<>Predicted scores out of 100 for a Monstera over 90 days, from a case in the <a href="https://github.com/ayastaga/plantlab/blob/main/src/sim/engine.test.ts" className="underline underline-offset-4">engine tests</a>. In the dim spot it is predicted to die around day 78.</>}>
+  <Bars
+    max={100}
+    groups={[
+      {
+        title: "Overall",
+        bars: [
+          { label: "Dim spot", value: 20, display: "20" },
+          { label: "Brighter spot", value: 88, display: "88", accent: true },
+        ],
+      },
+      {
+        title: "Light",
+        bars: [
+          { label: "Dim spot", value: 2, display: "2" },
+          { label: "Brighter spot", value: 100, display: "100", accent: true },
+        ],
+      },
+    ]}
+  />
+</Figure>
+
+The overall score gives half of its conditions part to the weakest factor alone. A plain average would let good humidity hide the fact that a plant is in the dark.
+
+## Diagnosing a real plant
+
+A yellow leaf fits overwatering, drought, low light and hunger equally well, so symptoms alone cannot name a cause. The check-up combines them with the conditions you entered: a cause ranks high when the simulation predicts it *and* it explains what you see. Symptoms that nothing explains are reported as unexplained, which often means pests or a wrong input.
+
+## Keeping AI out of the numbers
+
+You can add a plant from a photo or a description. The language model identifies it, but its answer is treated as untrusted:
+
+- a match in the hand-written library always wins over generated values;
+- generated values are clamped to plausible ranges and labelled as estimates;
+- whether a plant is toxic to pets is never taken from the model;
+- you confirm the identification before anything is saved.
+
+## Testing
+
+The engine is plain TypeScript with no React or Three.js, so it runs without a browser. Its 23 tests check behaviour more than exact values: darkness starves a plant, a dense pot without drainage rots roots, the same overwatering does less harm in a chunky mix, and a pot's colour changes nothing.
+
+## Limitations
+
+- The predictions have not been compared with real plants. That needs a growth log, which is not built yet.
+- Pests, disease and seasons are not modelled.
+- Light is a value you enter or pick from presets. Walls and windows are not simulated.
+- The photo feature needs your own API key, which stays in the browser. A public product would need a server for that.

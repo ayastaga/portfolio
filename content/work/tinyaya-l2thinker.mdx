@@ -1,0 +1,122 @@
+## TL;DR
+
+Tiny Aya L2-Thinker is a 3.35B-parameter multilingual reasoning model from Cohere Labs. Its vocabulary has 262,144 tokens, and someone running it in Bengali or Hindi will never use most of them.
+
+I removed the 47% that a South Asian deployment does not need and touched nothing else in the model. In its own region the trimmed model writes the same text as the original in 1,442 of 1,450 paired runs, and each of the 8 exceptions involves a removed token. In Swahili, which is outside the region, math accuracy falls by half. One base model therefore needs one trimmed file per region.
+
+<Figure caption={<>Each dot is one pair of runs with the same prompt, before and after the trim. From <a href="https://github.com/ayastaga/tinyaya-l2thinker-optimization/tree/main/results/rows" className="underline underline-offset-4">results/rows</a>.</>}>
+  <ProjectFigure slug="tinyaya-l2thinker" />
+</Figure>
+
+## Why the vocabulary
+
+The model is meant to run on ordinary devices, where file size and CPU speed matter. Every token costs a row in the embedding table, and that table is also used to score the next token. A smaller vocabulary means a smaller file and less work at each step.
+
+Trimming vocabularies is not new. [Ushio et al. (2023)](https://aclanthology.org/2023.findings-emnlp.981/) showed that keeping about half of a multilingual vocabulary can preserve task accuracy after fine-tuning. I wanted a stricter answer, with no fine-tuning: does the trimmed model still write *the same text*?
+
+## Choosing what to keep
+
+<Figure caption="The trimming pipeline. Evaluation prompts were never part of the selection corpus.">
+  <Flow
+    steps={[
+      { title: "Collect", detail: "About 650 MB of regional text, English, code and reasoning traces" },
+      { title: "Select", detail: "Keep every token the corpus uses, plus rule-based sets" },
+      { title: "Close", detail: "Add the BPE ancestors of every kept token" },
+      { title: "Rewrite", detail: "Drop the other rows and merges from the GGUF file" },
+      { title: "Compare", detail: "Pair every output with the untrimmed model" },
+    ]}
+  />
+</Figure>
+
+A token survives if any of these is true:
+
+- It appears in the selection corpus, which covers nine South Asian languages, English and code.
+- Every letter in it belongs to one of the region's scripts.
+- It has no letters at all: punctuation, whitespace, digits and formatting pieces.
+- It is a special, control or byte token.
+- A kept token is built from it through BPE merges.
+
+The rule about tokens without letters came from a failure. The first version dropped pieces such as `)**:`, which reference text rarely contains but chat formatting depends on. Forced into unusual token sequences, the model began to loop.
+
+The closure step walks the merge table backwards, so that every kept token can still be assembled:
+
+```python
+stack = [tokens[i] for i in keep]
+while stack:
+    t = stack.pop()
+    for p in parents.get(t, ()):
+        i = index.get(p)
+        if i is not None and i not in keep:
+            keep.add(i)
+            stack.append(p)
+```
+
+This leaves 138,105 tokens. Kept embedding rows are unchanged, so their logits are identical by construction. The output can differ in only two ways: the original model would have produced a removed token, or a word in the text so far was built from a removed piece and now reads differently.
+
+## Testing for identity
+
+Accuracy benchmarks can hide small changes. I borrowed the criterion used for speculative decoding instead: with greedy decoding, the trimmed model should reproduce the original's output character for character.
+
+- **Paired.** Both models answer the same prompts, in the same session, on the same type of GPU.
+- **Decided in advance.** Pass and fail thresholds were written down before each main run.
+- **Checked for noise.** I ran the untrimmed model twice on 900 prompts. All 900 matched, so in this setup a difference comes from the trim and not from the runtime.
+
+## Results
+
+| Measure | Untrimmed | Trimmed | Change |
+| --- | --- | --- | --- |
+| Vocabulary | 262,144 | 138,105 | −47.3% |
+| File size, q4_k_m | 2.144 GB | 1.930 GB | −9.995% |
+| CPU decoding, tg100 | 16.1 tok/s | 17.4 tok/s | +8.1% |
+| Bengali math (MGSM), f16 | 64.0% | 64.0% | 0 |
+| Bengali math (MGSM), q4_k_m | 55.6% | 55.6% | 0 |
+| Telugu math (MGSM), f16 | 60.8% | 60.8% | 0 |
+
+The size target was 10%, so by the rule I had set, that criterion is a narrow miss.
+
+I replayed the five differences from the first round through the original model to find the token responsible. One was a Danish pastry name inside an English list. Another was a stray Korean token in the middle of Bengali arithmetic, which the trimmed model could no longer produce. Both versions of that answer were correct.
+
+## Where it breaks
+
+Swahili was not in the region, and I tested it to see what a wrong trim costs.
+
+<Figure caption={<>MGSM math accuracy, 250 problems per language, f16, greedy decoding. Swahili was an exploratory run without pre-set thresholds. From <a href="https://github.com/ayastaga/tinyaya-l2thinker-optimization/tree/main/results/tables" className="underline underline-offset-4">results/tables</a>.</>}>
+  <Bars
+    max={100}
+    groups={[
+      { title: "Bengali, in region", bars: [
+        { label: "Untrimmed", value: 64, display: "64.0%" },
+        { label: "Trimmed", value: 64, display: "64.0%" },
+      ] },
+      { title: "Telugu, in region", bars: [
+        { label: "Untrimmed", value: 60.8, display: "60.8%" },
+        { label: "Trimmed", value: 60.8, display: "60.8%" },
+      ] },
+      { title: "Swahili, out of region", bars: [
+        { label: "Untrimmed", value: 70.4, display: "70.4%" },
+        { label: "Trimmed", value: 35.6, display: "35.6%", accent: true },
+      ] },
+    ]}
+  />
+</Figure>
+
+A median of 14.4% of the tokens in each Swahili prompt are gone, so the model reads every question through unfamiliar pieces from the start. Responses that hit the length limit rise from 5.6% to 54.8%. The model does not merely misspell Swahili; it loses much of its ability to reason in it.
+
+## Limitations
+
+- Identity was tested with greedy decoding. Under sampling, the same random draw maps to a different token once the vocabulary shrinks, so the outputs cannot be compared this way.
+- It covers five South Asian languages and English. Marathi, Punjabi, Nepali and Urdu shaped the selection but have no generation tests.
+- A prepared set of 50 mixed-language prompts, aimed at removed tokens, has not been run.
+- Size and speed come from the write-up. The repository contains every generated output, but not the raw timing logs.
+- llama.cpp ignores the checkpoint's layer-norm bias tensors. I have not confirmed that they are all zero.
+
+## Reproduce it
+
+Every generated row is in the repository, so the accuracy and identity figures can be recomputed in about a minute without a GPU:
+
+```bash
+pip install pandas numpy
+python scripts/readout.py
+```
+
+A full rebuild takes roughly 10 GPU hours on an A100. The [write-up](https://github.com/ayastaga/tinyaya-l2thinker-optimization/blob/main/docs/writeup.md) has the pre-registered criteria, each divergence and the pinned toolchain. The model itself is Cohere Labs' work, under a non-commercial licence, and its weights are not redistributed.

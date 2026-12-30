@@ -1,0 +1,15 @@
+## What it does
+
+Spinning 3D shapes, drawn with text characters in a terminal. There is a donut, a cube and one experiment, each a single C file with no graphics library.
+
+## How it works
+
+Every frame goes through the same steps. Sample points on the surface, rotate them, and project them onto an 80 by 22 grid of characters. A depth buffer keeps only the point nearest the viewer in each cell.
+
+On the donut, the character shows the light. The angle between the surface and the light picks one from this list, dark to bright:
+
+```c
+".,-~:;=!*#$@"
+```
+
+The program then moves the cursor back to the top of the screen, prints the next frame over the last one, and turns the shape a little further.

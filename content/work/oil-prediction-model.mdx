@@ -1,0 +1,13 @@
+## What it does
+
+An early machine learning project: predict the price of West Texas Intermediate crude oil from its recent prices. The data is the daily spot price from the U.S. Energy Information Administration, from January 1986 to February 2023.
+
+The model is a linear regression on two inputs, the average price over three days and over nine days. It trains on 80% of the data and is tested on the rest.
+
+## What I would change
+
+The predictions track the real price closely, but that says less than it seems to.
+
+**The rows run from newest to oldest.** The averages were meant to cover the days before each price. In this order they cover the days after it, so the model sees the future. Sorting by date fixes that.
+
+**It needs a simple baseline.** Oil prices change little from one day to the next, so repeating yesterday's price already looks accurate. A useful model has to beat that.

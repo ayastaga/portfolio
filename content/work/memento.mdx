@@ -1,0 +1,13 @@
+## What it does
+
+Memento helps people living with dementia recognize who they are talking to and recall what was just said. It was built for DeltaHacks 2026.
+
+Someone adds the people in the patient's life, with a photo, a relationship and a short summary. When one of them appears on camera, Memento shows who they are. A second app transcribes conversations, labels who said what, and lets a caregiver ask questions about them.
+
+## How it works
+
+The web app is Next.js, with a Flask backend and MongoDB. [InsightFace](https://github.com/deepinsight/insightface) turns each face into an embedding. The live view compares it with every saved person by cosine similarity, and only shows a name when the best match clears a threshold of 0.3.
+
+Transcription, speaker labels and the caregiver assistant use the Gemini API. Most of the tuning went into speaker labels, because crediting words to the wrong person is a harmful mistake in dementia care.
+
+This is a hackathon prototype. The smart glasses are simulated with a camera, and it has not been tested with patients or caregivers.

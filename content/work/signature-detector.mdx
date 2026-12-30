@@ -1,0 +1,11 @@
+## What it does
+
+The goal is to find signatures on scanned documents, so that a form can check whether it has been signed.
+
+The first version finds marks that could be handwriting. It turns each PDF page into an image, separates dark ink from the background, and keeps the outlines larger than 30 by 30 pixels. That finds candidates, but cannot tell a signature from a date or a logo.
+
+## The next step
+
+Telling them apart needs a trained model. A second notebook converts a labelled set of scanned documents into the format YOLO expects, split 70/20/10 for training, testing and validation.
+
+The public repo stops there. It has no trained model or accuracy results, and the video above illustrates how the finished pipeline is meant to work.

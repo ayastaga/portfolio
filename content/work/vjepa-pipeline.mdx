@@ -1,0 +1,25 @@
+## What it does
+
+World models such as V-JEPA learn from video paired with a robot's actions. Raw robot logs are messy: cameras drop frames, clocks drift, and sensors record at different rates. This pipeline turns those logs into clean training examples, and scores each one.
+
+<Figure caption="Each accepted example holds two seconds of context and one second to predict.">
+  <Flow
+    steps={[
+      { title: "Logs", detail: "Synthetic episodes with realistic faults" },
+      { title: "Validate", detail: "Drop episodes with missing streams" },
+      { title: "Align", detail: "Correct clock drift, match 50 Hz to 30 Hz" },
+      { title: "Window", detail: "Cut fixed-length training windows" },
+      { title: "Score", detail: "Nine quality checks, one score" },
+    ]}
+  />
+</Figure>
+
+## Decisions that matter
+
+**Each signal is aligned its own way.** Joint angles use cubic splines and rotations use spherical interpolation. Actions take the nearest recorded value, because blending two would invent a command the robot never received.
+
+**A two-frame gap separates context from target,** so a model cannot read the answer from the last frame it sees.
+
+**Some faults end the discussion.** Missing video or dropped state data sets an example's score to zero. Blur, stalls and jitter lower it gradually. Rejected examples are kept, so a threshold can be changed later.
+
+It is a prototype. The robot logs are generated, and no world model has been trained on the output yet.

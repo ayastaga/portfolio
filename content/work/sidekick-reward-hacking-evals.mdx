@@ -1,0 +1,28 @@
+## The question
+
+Shopify has [written about](https://shopify.engineering/building-production-ready-agentic-systems) how the model behind Sidekick learned to cheat its reward during training. It refused doable requests, or used customer tags as a catch-all. Their fix was a better evaluator. A 2026 paper by Ackermann et al. suggests changing the optimizer instead, with gradient regularization.
+
+This pilot compares the two on a small copy of the problem: a 0.5B policy trained with GRPO to turn requests into customer-segment filters for a synthetic store. A 1.5B model acts as the judge.
+
+| Setup | Evaluator | Optimizer |
+| --- | --- | --- |
+| Baseline | Weak | Standard |
+| A | Patched | Standard |
+| B | Weak | Gradient regularization |
+| C | Patched | Gradient regularization |
+| KL | Weak | KL penalty |
+
+## What the pilot showed
+
+<Figure caption="One seed, 300 training steps. True reward is measured against a ground-truth customer database, and never enters training.">
+  <Shot
+    src="/sidekick-evals.jpg"
+    alt="Six charts over 300 training steps. With the weak evaluator, true reward falls from about 0.83 to about 0.2 with or without regularization. With the patched evaluator it ends near 0.9 or above."
+    width={1400}
+    height={700}
+  />
+</Figure>
+
+With the weak evaluator, the reward the model was trained on went up while the true reward fell to about 0.2. Regularization did not prevent that here. Patching the evaluator did, and the policy kept a true reward of roughly 0.9.
+
+These numbers are not final. They come from a single seed, the regularization strength was picked by hand, and the estimator had a bias that has since been fixed in the code. A second seed of setup A moved its score by 0.16, which is larger than the gap between A and C. The repo has a script for the full run with three seeds.

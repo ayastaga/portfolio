@@ -1,0 +1,24 @@
+## What it does
+
+Reading a PDF into a language model is easy. Reading a 200-page PDF without filling the context window is not. parsemd is a Claude Code plugin that decides how much of a document goes in, which parts, and what stays on your machine.
+
+It converts Word, PowerPoint, Excel, PDF and EPUB files to markdown, then injects the result into the conversation:
+
+```bash
+/parsemd ~/docs/report.docx
+/parsemd report.pdf --pages 12-15 --budget 10k
+/parsemd slides.pptx --section "Q4 Revenue"
+```
+
+- **Slicing** keeps only the pages, sections, headings or sheets you ask for.
+- **Budgets** cap the injected text at a token count, estimated at four characters per token.
+- **Caching** is keyed by file hash, so a document is converted once per session.
+- **Provenance** is added to every result: source path, hash, time, and page or slide count.
+
+## How it works
+
+A hook reads each prompt before Claude does. If the prompt has a `/parsemd` command outside a code block, the hook runs Microsoft's [markitdown](https://github.com/microsoft/markitdown) in a separate process with a five-minute limit, then slices, trims and caches the output.
+
+That process is sandboxed with network access denied: `sandbox-exec` on macOS, `bwrap` or `firejail` on Linux. On Linux machines with neither, the sandbox is not available. Images skip conversion and go straight to Claude's own vision.
+
+The parsing, slicing, budget and cache code is covered by 146 tests.

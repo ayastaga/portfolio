@@ -1,0 +1,17 @@
+## What it does
+
+Photograph a government letter, a bill or a prescription. ReadForMe explains it in your language, and marks every amount, date and deadline as either verified or not confirmed on the page.
+
+The second part is the point. Several apps will explain a letter. If one invents a deadline, the reader has no way to tell.
+
+## How it checks itself
+
+The vision model, Cohere's [North Micro Vision](https://huggingface.co/CohereLabs/North-Micro-Vision-Instruct), reads the page twice: once to copy it word for word, once to pull out the facts. Each fact is then looked up in the copy. Formats are matched across languages, so `1 234,50 €` and `€1,234.50` count as the same amount.
+
+Close is not enough. "October 5" and "October 15" look almost identical as text, and that is exactly the mistake worth catching. A fact that cannot be found is flagged, and an unconfirmed deadline is removed.
+
+## Where it stands
+
+The pipeline, the checker and a test set of synthetic letters in five languages are built. **It has not been run with the real model yet,** so there is no accuracy to report.
+
+Tests with a simulated model show the main trade-off. With 5% of characters misread, the checker caught every invented fact, but also refused to confirm 44% of the correct ones.

@@ -156,8 +156,8 @@ export default function Hero() {
         {trailEnabled ? "Disable Trail" : "Enable Trail"}
       </button>
 
-      {/* Above the navbar, which the images can reach */}
-      <div className="hidden md:flex absolute inset-0 pointer-events-none z-60">
+      {/* Below the navbar, in front of the name */}
+      <div className="hidden md:flex absolute inset-0 pointer-events-none z-40">
         {trailImages.map((img) => (
           <TrailImage
             key={img.id}
@@ -227,9 +227,10 @@ function TrailImage({
     if (!img) return;
 
     const initialX = startX;
-    const initialY = startY - height;
+    // Never higher than the hero, where the navbar is
+    const initialY = Math.max(0, startY - height);
     const finalX = endX;
-    const finalY = endY - height;
+    const finalY = Math.max(0, endY - height);
 
     img.style.opacity = "1";
     img.style.transform = `translate(${initialX}px, ${initialY}px) scale(1)`;

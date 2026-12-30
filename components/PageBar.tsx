@@ -17,7 +17,7 @@ export default function PageBar({
   children?: ReactNode;
 }) {
   return (
-    <BlurIn className="z-40 -mx-8 md:sticky md:top-0 flex flex-wrap items-center justify-between gap-x-8 bg-background px-8 py-1 text-lg md:-mx-12 md:px-12">
+    <BlurIn className="z-40 -mx-8 md:sticky md:top-0 flex flex-wrap items-center justify-between gap-x-8 bg-background px-8 py-1 text-lg md:-mx-9 md:px-9">
       <div className="flex min-w-0 items-center gap-2">
         <BackLink href={backHref}>{back}</BackLink>
         <span aria-hidden="true" className="text-foreground/25">

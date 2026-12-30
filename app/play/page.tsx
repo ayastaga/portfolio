@@ -38,7 +38,7 @@ const outLink =
 
 export default function PlayPage() {
   return (
-    <PageShell className="px-8 pb-8 md:px-12 pt-4 md:pt-0">
+    <PageShell className="px-8 pb-8 md:px-9 pt-4 md:pt-0">
       <BlurIn>
         {/* The navbar already says where this is */}
         <h1 className="sr-only">Play</h1>

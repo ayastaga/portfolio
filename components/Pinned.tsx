@@ -23,7 +23,7 @@ export default function Pinned({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="pinned lg:sticky lg:flex lg:min-h-[calc(100svh-8.5rem)] lg:flex-col lg:top-[min(2rem,calc(100svh-var(--height,0px)-2rem))] lg:self-start"
+      className="pinned lg:sticky lg:flex lg:min-h-[calc(100svh-8rem)] lg:flex-col lg:top-[min(2rem,calc(100svh-var(--height,0px)-2rem))] lg:self-start"
     >
       {children}
     </div>

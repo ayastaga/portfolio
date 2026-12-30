@@ -27,7 +27,5 @@ export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/work" },
   { label: "Play", href: "/play" },
-  // The footer is on every page, so this scrolls in place
-  { label: "Contact", href: "#contact" },
   { label: "CV", href: links.cv, external: true },
 ];

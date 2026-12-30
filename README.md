@@ -18,7 +18,7 @@ npm run build
 | `content/work/*.mdx` | The page behind each project |
 | `lib/sidebar.ts` | Roles in the homepage column |
 | `lib/companies.ts` | Companies that `<CompanyTag>` can mention |
-| `lib/quotes.ts` | Navbar thoughts, one picked at random per page load |
+| `lib/quotes.ts` | Short thoughts, once shown in the navbar. Not used at the moment |
 | `lib/site.ts` | Contact links, navigation, site metadata |
 | `components/figures/` | Evidence figures drawn from project data |
 | `components/mdx/` | Components available inside MDX |
@@ -63,4 +63,4 @@ Markdown tables and fenced code with syntax highlighting both work. So do these,
 ## Type
 
 PP Neue Montreal sets everything. Instrument Serif is only for the "agastya"
-wordmark and the AS logo in the navbar. Code uses the system monospace font so that it stays aligned.
+wordmark and the "as." logo in the navbar. Code uses the system monospace font so that it stays aligned.

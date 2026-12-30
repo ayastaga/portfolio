@@ -5,9 +5,8 @@ import NavLinks from "@/components/NavLinks";
 
 export default function Navbar() {
   return (
-    // Stays in reach on phones, where pages are long. On wide screens it shares
-    // the homepage's columns, so the clock starts where the projects do
-    <header className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 bg-background px-8 py-5 md:relative md:items-baseline md:px-12 md:pt-6 md:pb-5 lg:grid-cols-[minmax(0,38.5fr)_minmax(0,61.5fr)] lg:gap-x-10">
+    // Stays in reach on phones, where pages are long
+    <header className="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 bg-background px-8 py-5 md:relative md:px-12 md:pt-5 md:pb-5">
       <a
         href="#main"
         className="absolute top-2 left-8 z-10 -translate-y-20 bg-foreground px-4 py-2 text-sm text-background focus:translate-y-0 md:left-12"
@@ -17,27 +16,17 @@ export default function Navbar() {
       <Link
         href="/"
         aria-label="Agastya Sharma, home"
-        className="flex min-h-10 items-center gap-1.5 justify-self-start text-black transition-colors duration-200 hover:text-custom md:items-baseline md:gap-3"
+        className="tap-area justify-self-start font-instrumentserif text-3xl leading-none tracking-[-0.01em] text-black transition-colors duration-200 hover:text-custom"
       >
-        {/* The logo of the browser tab, as text so that it is always sharp */}
-        <span
-          aria-hidden
-          className="font-instrumentserif text-3xl leading-none tracking-[-0.03em]"
-        >
-          AS
-        </span>
-        {/* On two lines on phones, and no room beside the clock on the smallest */}
-        <span className="text-xs leading-tight max-[22.5rem]:hidden md:text-base md:whitespace-nowrap">
-          agastya <br className="md:hidden" />
-          sharma
-        </span>
+        as.
       </Link>
-      <div className="contents lg:flex lg:items-baseline lg:justify-between lg:gap-x-10">
+      <NavLinks />
+      {/* In the middle on phones, where the menu takes the corner */}
+      <div className="md:justify-self-end">
         <Clock />
-        <div className="justify-self-end">
-          <NavLinks />
-          <MobileMenu />
-        </div>
+      </div>
+      <div className="justify-self-end md:hidden">
+        <MobileMenu />
       </div>
     </header>
   );

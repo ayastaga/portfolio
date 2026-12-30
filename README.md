@@ -1,35 +1,66 @@
-<img width="2394" height="1310" alt="image" src="https://github.com/user-attachments/assets/8731c7fb-9976-4565-913b-3749ccad37ef" />
+# agastyasharma.dev
 
-# Agastya Sharma – Personal Portfolio
-
-Welcome to my personal portfolio! 🎉  
-Check it out here: [agastyasharma.dev](https://agastyasharma.dev)
-
-This site showcases my work, projects, and professional experience.
-
-## Built With
-
-- **[Next.js](https://nextjs.org)** – React framework for production  
-- **[Tailwind CSS](https://tailwindcss.com)** – Utility-first styling  
-- **[Shadcn UI](https://ui.shadcn.com)** – Component library  
-- **[Framer Motion](https://www.framer.com/motion/)** – Animations and interactive motion  
-
-## Features
-
-- Fully responsive, modern portfolio design  
-- Smooth animations and transitions  
-- Optimized for performance  
-
-## Video Demo
-
-Click below to watch a walkthrough of the site:
-
-[![Watch the video](https://img.youtube.com/vi/CMh8ncJ2Jo0/hqdefault.jpg)](https://youtu.be/CMh8ncJ2Jo0)
-
-## Getting Started
-
-Clone the repo and run the development server:
+Personal portfolio. Next.js App Router, Tailwind CSS and MDX, fully static.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build
+```
+
+## Where things live
+
+| Path | What it holds |
+| --- | --- |
+| `lib/projects.ts` | Every project, most important first |
+| `content/work/*.mdx` | The page behind each project |
+| `lib/sidebar.ts` | Roles in the pinned homepage column |
+| `lib/companies.ts` | Companies that `<CompanyTag>` can mention |
+| `lib/quotes.ts` | Navbar thoughts, one picked at random per page load |
+| `lib/site.ts` | Contact links, navigation, site metadata |
+| `components/figures/` | Evidence figures drawn from project data |
+| `components/mdx/` | Components available inside MDX |
+
+## Add a project
+
+1. Add an entry to `projects` in `lib/projects.ts`. Its place in the list is its
+   place on the homepage.
+2. Write `content/work/<slug>.mdx`, which becomes `/work/<slug>`. The build fails
+   without it. With three or more `##` headings, the page gets a table of contents.
+
+`highlights` are optional. Each one needs its conditions (`context`) and a link to
+the evidence (`source`).
+
+`media` is the video or image on the card and the page. `cover` replaces it on the
+card only. Give each video a poster. A video loads only when its card is on screen, but large files
+still cost visitors data, so compress new ones:
+
+```bash
+ffmpeg -i in.mp4 -an -vf "scale=1280:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart public/name.mp4
+ffmpeg -ss 5 -i public/name.mp4 -frames:v 1 -q:v 4 public/posters/name.jpg
+```
+
+## Mention a company
+
+Add it to `lib/companies.ts` with a small symbol in `public/images/logos` and a pale
+tint. Then use `<CompanyTag id="waterloo" />` in any component or MDX file. To show
+other text, put it inside: `<CompanyTag id="waterloo">UWaterloo</CompanyTag>`.
+
+The homepage column is in `lib/sidebar.ts`, and uses the same ids.
+
+## Inside MDX
+
+Markdown tables and fenced code with syntax highlighting both work. So do these, without an import:
+
+- `<Figure caption="…">` wraps anything that needs a caption
+- `<ProjectFigure slug="…" />` for a figure from `components/figures/index.tsx`
+- `<Shot src alt width height />` for a framed screenshot
+- `<CompanyTag id="…" />` for a company with its logo
+- `<Flow steps={[{ title, detail }]} />` for a pipeline
+- `<Bars max groups={[{ title, bars: [{ label, value, display, accent }] }]} />`
+
+## Type
+
+PP Neue Montreal sets everything. Instrument Serif is only for the "agastya"
+wordmark. Code uses the system monospace font so that it stays aligned.

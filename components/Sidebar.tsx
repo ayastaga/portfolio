@@ -18,7 +18,7 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="mb-3 text-[0.85em] leading-tight font-medium">
+      <h2 className="mb-3 text-[0.85em] lg:mb-[0.45em] leading-tight font-medium">
         {heading}
       </h2>
       {children}
@@ -36,7 +36,7 @@ function Entry({ title, company, shortName, detail, link }: Role) {
           @ <CompanyTag id={company}>{shortName}</CompanyTag>
         </span>
       </h3>
-      <p className="mt-0.5 text-[0.95em] text-muted-foreground">
+      <p className="mt-0.5 text-[0.95em] lg:mt-0 text-muted-foreground">
         {before}
         {link && (
           <Link
@@ -59,9 +59,9 @@ function Entry({ title, company, shortName, detail, link }: Role) {
 /** Who I am, beside the projects. Sizes are relative to the text's own. */
 export default function Sidebar() {
   return (
-    <div className="intro space-y-[clamp(1.25rem,6svh-1.375rem,2.25rem)] text-base leading-[1.55] tracking-[0.008em] text-pretty lg:text-[length:clamp(1rem,1.95svh,1.25rem)]">
-      <div className="space-y-2.5">
-        <p className="text-[1.125em] leading-[1.5] text-black">
+    <div className="intro space-y-8 lg:space-y-[clamp(1rem,2.6svh,2.25rem)] text-base leading-[1.55] tracking-[0.008em] text-pretty lg:text-[length:clamp(0.9375rem,1.9svh,1.25rem)] lg:leading-[1.45]">
+      <div className="space-y-2.5 lg:space-y-[0.45em]">
+        <p className="text-[1.125em] leading-[1.5] lg:leading-[1.4] text-black">
           machine learning engineer & software developer studying computer
           science{" "}
           <span className="whitespace-nowrap">
@@ -80,7 +80,7 @@ export default function Sidebar() {
       </div>
       {roles.map(({ heading, items }) => (
         <Section key={heading} heading={heading}>
-          <ul className="space-y-4">
+          <ul className="space-y-4 lg:space-y-[0.7em]">
             {items.map((role) => (
               <Entry key={role.title} {...role} />
             ))}

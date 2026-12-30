@@ -143,6 +143,23 @@
   scale: 1.02;
 }
 
+@keyframes record-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Hobby words: a small scene pops up over the word on hover or focus. Not on
+   touch screens, where a tap would leave it open. */
+@media (hover: none) {
+  .hobby-pop {
+    display: none;
+  }
+}
+.hobby {
+  position: relative;
+  display: inline-block;
+}
 /* Opens beside a link on hover, moving the text after it aside */
 .link-arrow {
   display: inline-block;
@@ -165,6 +182,128 @@ a:is(:hover, :focus-visible) > .link-arrow {
 @media (width < 80rem) {
   .role-company .link-arrow {
     display: none;
+  }
+}
+/* Always open on touch screens, which have no hover, and in narrow columns,
+   where opening it would rewrap the text */
+@media (hover: none), (width < 80rem) {
+  .hobby > .link-arrow {
+    width: 0.6em;
+    margin-left: 0.2em;
+    opacity: 1;
+  }
+}
+.hobby-pop {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 1rem;
+  scale: 0.6;
+  transform-origin: bottom;
+  transition:
+    opacity 0.3s ease-in-out,
+    translate 0.5s cubic-bezier(0.34, 1.5, 0.5, 1),
+    scale 0.5s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+.hobby:is(:hover, :focus-visible) .hobby-pop {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+}
+.hobby:is(:hover, :focus-visible) .hobby-record {
+  animation: record-spin 2.4s linear infinite;
+}
+.hobby-note {
+  opacity: 0;
+}
+.hobby:is(:hover, :focus-visible) .hobby-note {
+  animation: note-float 1.6s ease-out infinite;
+}
+.hobby:is(:hover, :focus-visible) .hobby-note:nth-of-type(3) {
+  animation-delay: 0.5s;
+}
+.hobby:is(:hover, :focus-visible) .hobby-note:nth-of-type(4) {
+  animation-delay: 1s;
+}
+@keyframes note-float {
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0.4rem -1.75rem;
+    rotate: 20deg;
+  }
+}
+.hobby-print {
+  transform-origin: 50% 120%;
+  transition: rotate 0.6s cubic-bezier(0.34, 1.5, 0.5, 1) 0.1s;
+}
+.hobby:is(:hover, :focus-visible) .hobby-print:first-child {
+  rotate: -24deg;
+}
+.hobby:is(:hover, :focus-visible) .hobby-print:last-child {
+  rotate: 24deg;
+}
+/* The ball crosses in half a cycle, meeting each paddle at the same height */
+.hobby-ball {
+  translate: 27px 20px;
+}
+.hobby:is(:hover, :focus-visible) .hobby-ball {
+  animation: ball-rally 1.2s linear infinite;
+}
+@keyframes ball-rally {
+  0%,
+  100% {
+    translate: 27px 20px;
+  }
+  50% {
+    translate: 101px 44px;
+  }
+}
+.hobby-paddle-left {
+  translate: 0 -12px;
+}
+.hobby:is(:hover, :focus-visible) .hobby-paddle-left {
+  animation: paddle-left 1.2s ease-in-out infinite;
+}
+@keyframes paddle-left {
+  0%,
+  100% {
+    translate: 0 -12px;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+.hobby-paddle-right {
+  translate: 0 12px;
+}
+.hobby:is(:hover, :focus-visible) .hobby-paddle-right {
+  animation: paddle-right 1.2s ease-in-out infinite;
+}
+@keyframes paddle-right {
+  0%,
+  100% {
+    translate: 0 -6px;
+  }
+  50% {
+    translate: 0 12px;
+  }
+}
+.hobby-emblem {
+  rotate: -90deg;
+  transition: rotate 0.6s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+.hobby:hover .hobby-emblem {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hobby .hobby-pop * {
+    animation: none !important;
   }
 }
 

@@ -2,7 +2,7 @@ import BlurIn from "@/components/BlurIn";
 import Hero from "@/components/Hero";
 import PageShell from "@/components/PageShell";
 import ProjectGrid from "@/components/ProjectGrid";
-import Sidebar from "@/components/Sidebar";
+import Sidebar, { AboutMe } from "@/components/Sidebar";
 
 export default function Home() {
   return (
@@ -15,6 +15,7 @@ export default function Home() {
         <div id="work" className="min-w-0 scroll-mt-24 md:scroll-mt-8">
           <ProjectGrid />
         </div>
+        <AboutMe className="lg:hidden" />
       </div>
     </PageShell>
   );

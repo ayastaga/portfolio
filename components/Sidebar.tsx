@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import CompanyTag from "@/components/CompanyTag";
+import Hobbies from "@/components/Hobbies";
 import { sidebar } from "@/lib/sidebar";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,15 @@ function Section({
       <h2 className="label">{heading}</h2>
       {children}
     </section>
+  );
+}
+
+/** Beside the projects on wide screens, after them on narrow ones. */
+export function AboutMe({ className }: { className?: string }) {
+  return (
+    <Section heading="a little about me" className={className}>
+      <Hobbies />
+    </Section>
   );
 }
 
@@ -49,6 +59,7 @@ export default function Sidebar() {
           </ul>
         </Section>
       ))}
+      <AboutMe className="max-lg:hidden" />
     </div>
   );
 }

@@ -63,4 +63,4 @@ Markdown tables and fenced code with syntax highlighting both work. So do these,
 ## Type
 
 PP Neue Montreal sets everything. Instrument Serif is only for the "agastya"
-wordmark and the "as." logo in the navbar. Code uses the system monospace font so that it stays aligned.
+wordmark and the AS logo in the navbar. Code uses the system monospace font so that it stays aligned.

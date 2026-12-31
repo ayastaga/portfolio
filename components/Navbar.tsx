@@ -16,9 +16,9 @@ export default function Navbar() {
       <Link
         href="/"
         aria-label="Agastya Sharma, home"
-        className="tap-area justify-self-start font-instrumentserif text-3xl leading-none tracking-[-0.01em] text-black transition-colors duration-200 hover:text-custom"
+        className="tap-area justify-self-start font-instrumentserif text-3xl leading-none tracking-[-0.03em] text-black transition-colors duration-200 hover:text-custom"
       >
-        as.
+        AS
       </Link>
       <NavLinks />
       {/* In the middle on phones, where the menu takes the corner */}

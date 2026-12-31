@@ -35,7 +35,7 @@ export default function Footer() {
           Get in touch
         </h2>
 
-        <ul className="mt-[calc(var(--title)*0.16)] flex flex-wrap gap-1.5 text-[length:max(1rem,calc(var(--title)*0.28))] leading-none md:gap-[calc(var(--title)*0.09)]">
+        <ul className="mt-[calc(var(--title)*0.16)] flex gap-[calc(var(--title)*0.07)] text-[length:calc(var(--title)*0.27)] leading-none whitespace-nowrap md:text-[length:max(1rem,calc(var(--title)*0.28))] md:gap-[calc(var(--title)*0.09)]">
           {contacts.map(({ label, href }) => (
             <li key={label} data-koi-avoid className="pointer-events-auto">
               <a
@@ -44,8 +44,8 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  "flex h-[max(2.75rem,calc(var(--title)*0.46))] items-center justify-center rounded-full bg-black text-white transition-colors duration-200 hover:bg-custom focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black",
-                  label === "X" ? "aspect-square" : "px-[0.65em] md:px-[0.8em]",
+                  "flex h-[max(min(2.75rem,calc(var(--title)*0.72)),calc(var(--title)*0.46))] items-center justify-center rounded-full bg-black text-white transition-colors duration-200 hover:bg-custom focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black",
+                  label === "X" ? "aspect-square" : "px-[0.66em] md:px-[0.8em]",
                 )}
               >
                 {label}
